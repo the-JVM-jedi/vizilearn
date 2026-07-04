@@ -12,6 +12,12 @@
       "id": "act-1-inertia",
       "title": "The Stubborn Cart",
       "lawName": "Newton's First Law — Inertia",
+      "application": {
+        "title": "The matatu, the sudden brake, and the seatbelt",
+        "scenario": "You are riding a matatu speeding down Thika Road when the driver slams the brakes for a boda-boda that cut across. The matatu stops hard — but your body is flung forward toward the seat in front.",
+        "explanation": "Your body was moving at the matatu's speed. When the matatu stopped, no force acted on YOU to stop you too — so your inertia carried you forward at the old speed. A seatbelt exists precisely to supply that missing force, decelerating your body safely with the vehicle instead of leaving the windscreen to do it.",
+        "takeaway": "Inertia is why 'buckle up' saves lives — and why loose luggage on the parcel shelf turns into a dangerous missile in a crash."
+      },
       "narrative": {
         "segments": [
           {
@@ -122,6 +128,12 @@
       "id": "act-2-fma",
       "title": "The Cannonball Problem",
       "lawName": "Newton's Second Law — F = ma",
+      "application": {
+        "title": "Why a fully loaded lorry crawls up the escarpment",
+        "scenario": "An empty lorry climbs the Rift Valley escarpment near Mai Mahiu with ease. Load it with maize and cement and it labours up the very same hill in its lowest gear, engine roaring.",
+        "explanation": "The engine delivers roughly the same driving force either way. But acceleration is a = F ÷ m: piling on mass shrinks the acceleration you get from that same force. To claw the acceleration back, the driver needs more force — a bigger engine, or a low gear that trades speed for turning force.",
+        "takeaway": "F = ma is why heavier vehicles need stronger engines, longer runways, and greater stopping distances — and why overloading a matatu is both slow and unsafe."
+      },
       "narrative": {
         "segments": [
           {
@@ -245,6 +257,12 @@
       "id": "act-3-action-reaction",
       "title": "The Rowing Puzzle",
       "lawName": "Newton's Third Law — Action & Reaction",
+      "application": {
+        "title": "The fisherman's oar on Lake Victoria",
+        "scenario": "A fisherman near Kisumu dips his oar and pushes the lake water backward. The water just seems to swirl away — yet the canoe glides forward across the surface.",
+        "explanation": "The oar pushes the water backward (the action); by the Third Law the water pushes the oar — and the canoe — forward with an equal and opposite force (the reaction). The same pairing lets you walk: your foot pushes the earth backward, the earth pushes you forward. It is exactly why running on the loose sand at Diani is so exhausting — the sand slips away instead of pushing back.",
+        "takeaway": "Every time you swim, walk, paddle a canoe, or watch a jet climb out of JKIA, something is being pushed one way so that something else can go the other."
+      },
       "narrative": {
         "segments": [
           {

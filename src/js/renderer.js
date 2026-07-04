@@ -365,7 +365,22 @@ export class LessonRenderer {
 
     // Challenge
     block.appendChild(this._buildChallenge(act, index));
+
+    // Practical application — where this law shows up in everyday Kenyan life.
+    if (act.application) block.appendChild(this._buildApplication(act.application));
     return block;
+  }
+
+  _buildApplication(application) {
+    const card = el('div', 'application-card');
+    card.appendChild(el('span', 'application-label', 'Where you meet this law in Kenya'));
+    card.appendChild(el('h4', 'application-title', application.title));
+    if (application.scenario) card.appendChild(el('p', 'application-scenario', application.scenario));
+    if (application.explanation) {
+      card.appendChild(el('p', 'application-explanation', application.explanation));
+    }
+    if (application.takeaway) card.appendChild(el('p', 'application-takeaway', application.takeaway));
+    return card;
   }
 
   _buildInfographic(info) {
