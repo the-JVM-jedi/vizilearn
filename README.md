@@ -36,7 +36,7 @@ lesson (`src/data/newton-laws.json`). AI generation is an *optional* enhancement
 |------------------------|--------------|
 | **AI-generated learning material** | A pedagogical system prompt (`src/prompts/system-prompt.txt`) instructs an LLM to emit a structured lesson JSON. The app *renders* that data. A hand-crafted version of the same schema ships as the reliable default. |
 | **AI-generated visuals (≥2 types)** | (1) **Mermaid** concept diagrams and (2) **HTML/CSS infographic** cards — both driven by data in the lesson JSON, no image-generation API needed. |
-| **Interactive learning** | Real-time **Matter.js** simulations with sliders (friction, force, mass), a **Predict → Observe → Explain** loop, on-canvas velocity/force arrows and annotations, three playable **challenges**, and a free-play **sandbox**. |
+| **Interactive learning** | Real-time **Matter.js** simulations with sliders (friction, force, mass), a **Predict → Observe → Explain** loop (retry a question until you get it right), on-canvas annotations, three playable **challenges**, and a free-play **sandbox**. Lively avatars (faces that track motion, squash-and-stretch, motion trails), synthesised **sound effects** with a mute toggle, and a journey **progress bar**. |
 
 ### Pedagogy
 - **Rediscovery, not instruction** — the law is never stated first; the student derives it.
@@ -44,7 +44,9 @@ lesson (`src/data/newton-laws.json`). AI generation is an *optional* enhancement
 - **Stepwise rigour (Euler / 3B1B)** — Act 2 builds `F = ma` as `a ∝ F`, then `a ∝ 1/m`,
   then combines — never a formula from the sky.
 - **Play as pedagogy** — each act ends in a physics mini-game.
-- Real-world **Kenyan** examples (matatu braking, ox-carts, canoes).
+- Real-world **Kenyan** examples throughout, and each act closes with a
+  **practical application** card (matatu seatbelts, a loaded lorry on the Rift
+  Valley escarpment, a fisherman's oar on Lake Victoria).
 
 ---
 
@@ -96,6 +98,7 @@ src/
 │   ├── physics.js          # Matter.js PhysicsScene wrapper (glue)
 │   ├── challenges.js       # Challenge game loop (glue)
 │   ├── diagrams.js         # Mermaid rendering (glue)
+│   ├── audio.js            # Web Audio sound-effects engine (glue)
 │   ├── renderer.js         # DOM rendering, POE, progressive disclosure (glue)
 │   └── __tests__/          # Vitest suites
 ├── css/                    # design tokens + concern-split styles
