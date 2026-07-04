@@ -31,6 +31,7 @@ export class Challenge {
     this.values = {};
     this._watcher = null;
     this._won = false;
+    this._inFlight = false;
   }
 
   start() {
@@ -70,29 +71,49 @@ export class Challenge {
   }
 
   _fire() {
-    if (!isPlayable(this.state)) return;
+    if (!isPlayable(this.state) || this._inFlight) return;
+    this._inFlight = true;
     this._resetBody();
 
-    // Mass first (affects how the impulse translates to velocity).
-    const massVal = this.values.mass;
-    if (massVal != null) this.scene.setMass(massVal, 'player');
+    // Apply the mass control first (it changes how the impulse becomes speed).
+    // Looked up by `target`, not by a hard-coded id, so AI-generated lessons
+    // that name the slider differently still work.
+    const massControl = this.controls.find((control) => control.target === 'mass');
+    if (massControl) {
+      const massValue = this.values[massControl.id];
+      if (massValue != null) this.scene.setMass(massValue, 'player');
+    }
 
-    // Launch impulse from whichever control drives motion.
-    const drive = this.controls.find(
-      (c) => c.target === 'impulse' || c.target === 'force' || c.target === 'throw'
+    // Launch impulse from whichever control drives motion (again by target).
+    const driveControl = this.controls.find(
+      (control) =>
+        control.target === 'impulse' ||
+        control.target === 'force' ||
+        control.target === 'throw'
     );
-    const impulse = drive ? this.values[drive.id] : 0.02;
+    const impulse = driveControl ? this.values[driveControl.id] : 0.02;
     this.scene.applyImpulse('player', impulse);
 
+    this._renderUI(); // re-render so the Fire button reads as disabled in flight
     this._watchForRest();
   }
 
   _watchForRest() {
     clearInterval(this._watcher);
-    let ticks = 0;
+    let lastX = this.scene.getX('player');
+    let stalledTicks = 0;
+    let elapsedTicks = 0;
     this._watcher = setInterval(() => {
-      ticks += 1;
-      if (this.scene.isAtRest() || ticks > 60) {
+      elapsedTicks += 1;
+      const currentX = this.scene.getX('player');
+      const movedSinceLastTick = Math.abs(currentX - lastX);
+      lastX = currentX;
+      stalledTicks = movedSinceLastTick < 0.5 ? stalledTicks + 1 : 0;
+      // Judge only once the crate has genuinely settled — position stable for
+      // ~0.4s, which covers both a body at rest and one pinned against a wall —
+      // with a generous hard cap so we never wait forever on a slow glide.
+      const hasSettled = stalledTicks >= 4;
+      if (hasSettled || elapsedTicks > 120) {
         clearInterval(this._watcher);
         this._judge();
       }
@@ -100,6 +121,7 @@ export class Challenge {
   }
 
   _judge() {
+    this._inFlight = false;
     const finalX = this.scene.getX('player');
     const evaluation = evaluateChallenge(this.config.type, { finalX }, this.config.setup);
     this.state = recordAttempt(this.state, evaluation);
@@ -127,8 +149,8 @@ export class Challenge {
 
     const fireBtn = document.createElement('button');
     fireBtn.className = 'btn btn-primary';
-    fireBtn.textContent = 'Fire!';
-    fireBtn.disabled = !isPlayable(this.state);
+    fireBtn.textContent = this._inFlight ? 'Firing…' : 'Fire!';
+    fireBtn.disabled = !isPlayable(this.state) || this._inFlight;
     fireBtn.addEventListener('click', () => this._fire());
     actions.appendChild(fireBtn);
 
