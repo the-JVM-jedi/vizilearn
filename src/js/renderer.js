@@ -138,6 +138,9 @@ export class LessonRenderer {
 
     const scene = this.deps.createScene(canvasContainer, { gravityY: exp.gravityY });
     scene.loadBodies(exp.bodies);
+    // A pure F=ma demo needs no drag: a constant force must give a constant,
+    // visible acceleration rather than decaying to a terminal velocity.
+    if (exp.kind === 'force-accel') scene.setAirFriction(0);
     scene.run();
     this.scenes.push(scene);
 
@@ -226,24 +229,29 @@ export class LessonRenderer {
 
   _buildActionButton(exp, scene, values, firstBody, bodies, readout) {
     const btn = el('button', 'btn btn-primary action-btn');
-    btn.textContent =
-      exp.kind === 'force-accel' ? 'Apply force' : 'Push!';
+    btn.textContent = exp.kind === 'force-accel' ? 'Apply force' : 'Push!';
+
+    // Find the control that drives motion by its `target`, not its id, so the
+    // dispatch works for any lesson regardless of how the slider is named.
+    const driveSlider = (exp.sliders || []).find((slider) =>
+      ['impulse', 'force', 'throw'].includes(slider.target)
+    );
+
     btn.addEventListener('click', () => {
       scene.reset();
       // re-apply live params after reset
       (exp.sliders || []).forEach((s) => this._applyLiveSlider(s, values[s.id], scene, bodies));
 
+      const driveValue = driveSlider ? values[driveSlider.id] : 0.03;
       if (exp.kind === 'force-accel') {
-        const force = values.force ?? 0.02;
-        scene.setConstantForce(firstBody.id, force * CONFIG.physics.forceScale * 1000);
+        scene.setAirFriction(0);
+        scene.setConstantForce(firstBody.id, driveValue * CONFIG.physics.forceScale * 1000);
         readout.classList.remove('hidden');
       } else if (exp.kind === 'action-reaction') {
-        const push = values.push ?? 0.03;
-        scene.applyImpulse(bodies[0].id, -push);
-        if (bodies[1]) scene.applyImpulse(bodies[1].id, push);
+        scene.applyImpulse(bodies[0].id, -driveValue);
+        if (bodies[1]) scene.applyImpulse(bodies[1].id, driveValue);
       } else {
-        const push = values.push ?? 0.03;
-        scene.applyImpulse(firstBody.id, push);
+        scene.applyImpulse(firstBody.id, driveValue);
       }
     });
 
