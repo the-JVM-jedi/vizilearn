@@ -33,6 +33,7 @@ export class PhysicsScene {
     this.meta = new Map(); // id -> body config (label, color, mass, shape)
     this.forces = new Map(); // id -> {x,y} constant force applied each tick
     this._previousSpeed = new Map(); // id -> speed last tick, for measured accel
+    this._trails = new Map(); // id -> recent [{x,y}] positions, for motion trails
     this.annotations = []; // [{bodyId, text}]
     this.target = null; // {x, tolerance, label}
     this._tickCb = null;
@@ -82,7 +83,9 @@ export class PhysicsScene {
   }
 
   _createBody(cfg) {
-    const render = { fillStyle: cfg.color || CONFIG.colors.accentGold };
+    // We draw each body ourselves in the overlay (gradient, glow, face, trail),
+    // so Matter's own flat fill is switched off with render.visible = false.
+    const render = { fillStyle: cfg.color || CONFIG.colors.accentGold, visible: false };
     let body;
     if (cfg.shape === 'circle') {
       body = Bodies.circle(cfg.x, cfg.y, cfg.radius, { render, frictionAir: 0.02 });
@@ -90,12 +93,13 @@ export class PhysicsScene {
       body = Bodies.rectangle(cfg.x, cfg.y, cfg.width, cfg.height, {
         render,
         frictionAir: 0.02,
-        chamfer: { radius: 6 },
+        chamfer: { radius: 8 },
       });
     }
     Body.setMass(body, cfg.mass || 1);
     this.bodies.set(cfg.id, body);
     this.meta.set(cfg.id, { ...cfg });
+    this._trails.set(cfg.id, []);
     World.add(this.engine.world, body);
     return body;
   }
@@ -105,6 +109,8 @@ export class PhysicsScene {
     this.bodies.clear();
     this.meta.clear();
     this.forces.clear();
+    this._trails.clear();
+    this._previousSpeed.clear();
   }
 
   // --- parameter setters (bound to sliders by the renderer) -----------
@@ -261,25 +267,170 @@ export class PhysicsScene {
   _drawOverlay() {
     const ctx = this.render.context;
 
+    this._drawGround(ctx);
     if (this.target) this._drawTarget(ctx);
 
-    this.bodies.forEach((b, id) => {
+    this.bodies.forEach((body, id) => {
       const meta = this.meta.get(id) || {};
-      this._drawVelocityArrow(ctx, b);
-      this._drawLabel(ctx, b, meta.label);
+      this._recordTrail(id, body);
+      this._drawTrail(ctx, id, meta);
+      this._drawAvatar(ctx, body, meta);
+      this._drawVelocityArrow(ctx, body);
+      this._drawLabel(ctx, body, meta);
     });
 
     this.annotations.forEach((a) => {
-      const b = this.bodies.get(a.bodyId);
+      const body = this.bodies.get(a.bodyId);
       const meta = this.meta.get(a.bodyId);
-      if (b && meta) {
+      if (body && meta) {
         const pos = annotationPosition(
-          { x: b.position.x, y: b.position.y, ...meta },
+          { x: body.position.x, y: body.position.y, ...meta },
           'above-block'
         );
         this._drawAnnotation(ctx, pos, a.text);
       }
     });
+  }
+
+  /** A soft horizontal "floor" line to give the scene depth and grounding. */
+  _drawGround(ctx) {
+    const y = this.height - 34;
+    ctx.save();
+    const gradient = ctx.createLinearGradient(0, y, this.width, y);
+    gradient.addColorStop(0, 'rgba(88,166,255,0)');
+    gradient.addColorStop(0.5, 'rgba(88,166,255,0.25)');
+    gradient.addColorStop(1, 'rgba(88,166,255,0)');
+    ctx.strokeStyle = gradient;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(this.width, y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  _recordTrail(id, body) {
+    const trail = this._trails.get(id);
+    if (!trail) return;
+    const speed = vectorMagnitude(body.velocity.x, body.velocity.y);
+    // Only lay down a trail while the body is actually moving.
+    if (speed > 0.6) {
+      trail.push({ x: body.position.x, y: body.position.y });
+      if (trail.length > 14) trail.shift();
+    } else if (trail.length) {
+      trail.shift();
+    }
+  }
+
+  _drawTrail(ctx, id, meta) {
+    const trail = this._trails.get(id);
+    if (!trail || trail.length < 2) return;
+    const color = meta.color || CONFIG.colors.accentGold;
+    ctx.save();
+    trail.forEach((point, i) => {
+      const fade = (i + 1) / trail.length;
+      ctx.globalAlpha = fade * 0.28;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(point.x, point.y, 4 + fade * 6, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  /** Draw a body as a glowing, gradient-filled avatar with a face that
+   *  reacts to its motion (squash-and-stretch, eyes that look where it goes). */
+  _drawAvatar(ctx, body, meta) {
+    const { x, y } = body.position;
+    const color = meta.color || CONFIG.colors.accentGold;
+    const vx = body.velocity.x;
+    const speed = vectorMagnitude(vx, body.velocity.y);
+    // Squash-and-stretch: stretch along travel, thin across it, capped.
+    const stretch = 1 + Math.min(speed * 0.012, 0.28);
+    const squash = 1 - Math.min(speed * 0.008, 0.18);
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(body.angle);
+    ctx.scale(stretch, squash);
+
+    // Outer glow.
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 18;
+
+    if (meta.shape === 'circle') {
+      const r = meta.radius || 24;
+      const g = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.2, 0, 0, r);
+      g.addColorStop(0, this._lighten(color));
+      g.addColorStop(1, color);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      const w = meta.width || 50;
+      const h = meta.height || 40;
+      const g = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
+      g.addColorStop(0, this._lighten(color));
+      g.addColorStop(1, color);
+      ctx.fillStyle = g;
+      this._roundedRect(ctx, -w / 2, -h / 2, w, h, 10);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    this._drawFace(ctx, x, y, meta, vx, speed);
+  }
+
+  /** Two eyes with pupils that glance toward the direction of travel. */
+  _drawFace(ctx, x, y, meta, vx, speed) {
+    const size = meta.shape === 'circle' ? meta.radius || 24 : Math.min(meta.width || 50, 50) / 2;
+    const eyeOffsetX = size * 0.36;
+    const eyeY = y - size * 0.18;
+    const eyeR = Math.max(3, size * 0.2);
+    const pupilShift = Math.max(-eyeR * 0.6, Math.min(eyeR * 0.6, vx * 0.4));
+
+    ctx.save();
+    [-eyeOffsetX, eyeOffsetX].forEach((dx) => {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(x + dx, eyeY, eyeR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#141428';
+      ctx.beginPath();
+      ctx.arc(x + dx + pupilShift, eyeY, eyeR * 0.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    // A little smile that widens as the avatar picks up speed.
+    const smileRadius = size * (0.28 + Math.min(speed * 0.01, 0.16));
+    ctx.strokeStyle = '#141428';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x, y + size * 0.12, smileRadius, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  _roundedRect(ctx, x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(x + w, y, x + w, y + h, radius);
+    ctx.arcTo(x + w, y + h, x, y + h, radius);
+    ctx.arcTo(x, y + h, x, y, radius);
+    ctx.arcTo(x, y, x + w, y, radius);
+    ctx.closePath();
+  }
+
+  /** Lighten a #rrggbb colour toward white for the gradient highlight. */
+  _lighten(hex) {
+    const value = hex.replace('#', '');
+    if (value.length !== 6) return hex;
+    const mix = (channel) => Math.round(channel + (255 - channel) * 0.45);
+    const r = mix(parseInt(value.slice(0, 2), 16));
+    const g = mix(parseInt(value.slice(2, 4), 16));
+    const b = mix(parseInt(value.slice(4, 6), 16));
+    return `rgb(${r}, ${g}, ${b})`;
   }
 
   _drawTarget(ctx) {
@@ -332,13 +483,15 @@ export class PhysicsScene {
     ctx.restore();
   }
 
-  _drawLabel(ctx, b, label) {
+  _drawLabel(ctx, body, meta) {
+    const label = meta.label;
     if (!label) return;
+    const halfHeight = meta.shape === 'circle' ? meta.radius || 24 : (meta.height || 40) / 2;
     ctx.save();
-    ctx.fillStyle = CONFIG.colors.textPrimary;
+    ctx.fillStyle = CONFIG.colors.textSecondary;
     ctx.font = '600 12px Inter, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(label, b.position.x, b.position.y + 4);
+    ctx.fillText(label, body.position.x, body.position.y + halfHeight + 20);
     ctx.restore();
   }
 
