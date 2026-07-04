@@ -16,25 +16,46 @@
         "segments": [
           {
             "type": "notebook",
-            "text": "3rd of March. I sat by the road today and watched an ox-cart. When the ox pulled, the cart rolled. When the ox stopped, the cart slowed... and after a short while, it rested. Everyone says this is obvious: things stop because that is their nature. But I am not so sure."
+            "text": "3rd of March. I sat by the Nairobi–Nakuru road today and watched an ox-cart. When the ox pulled, the cart rolled. When the ox stopped, the cart slowed... and after a short while, it rested. The wise men of old, following Aristotle, teach that this is the nature of things: everything on Earth seeks to come to rest. Motion, they say, needs a mover; remove the mover and motion dies. It sounds obvious. Yet something about it nags at me."
+          },
+          {
+            "type": "notebook",
+            "text": "For here is my worry. If rest were truly the nature of things, then EVERY object should stop in the SAME way. But they do not. The same cart rolls a hand's width on mud, several paces on packed earth, and further still on wet clay. The object is unchanged. Only the ground beneath it changed. If stopping came from within the cart, why should the ground have any say at all?"
           },
           {
             "type": "observation",
-            "text": "Later I slid a smooth stone across the frozen pond behind the farm. It travelled far — much farther than on the grass. On the ice it seemed almost unwilling to stop.",
-            "annotation": "Same push. Different surface. Very different result."
+            "text": "So I tested it. I slid one smooth stone across three surfaces with the very same push: rough grass, then packed sand, then the frozen pond behind the farm. Grass: a stride. Sand: three strides. Ice: it glided so far I lost count. The smoother I made the world, the longer the stone refused to stop.",
+            "annotation": "Same stone, same push. Only the surface changed — yet the result changed enormously."
+          },
+          {
+            "type": "notebook",
+            "text": "There is a pattern here, and it points somewhere daring. Each surface is a thief that steals motion. Rough grass is a greedy thief; smooth ice, a gentle one. So let me follow the pattern to its end. If I could find the PERFECT surface — one that steals nothing at all — how much motion would remain?"
           },
           {
             "type": "question",
-            "prompt": "If I could find a surface with no friction at all — perfectly smooth — what would happen to the stone after I push it once?",
+            "prompt": "On a perfectly smooth surface — no friction whatsoever — what happens to the stone after one single push?",
             "options": [
-              { "text": "It slows down and stops, like everything else.", "correct": false, "feedback": "That is what grass taught us. But watch what smoother surfaces are hinting at..." },
-              { "text": "It keeps moving forever, in a straight line.", "correct": true, "feedback": "That is the daring guess. Let us test it." },
-              { "text": "It speeds up on its own.", "correct": false, "feedback": "Nothing is pushing it faster — so no." }
+              { "text": "It slows down and stops, like everything else does.", "correct": false, "feedback": "That is the old habit talking. But every smoother surface let it travel further — follow that trend to its limit." },
+              { "text": "It keeps gliding forever, in a straight line, at the same speed.", "correct": true, "feedback": "That is the leap. If friction is the only thief, and there is no thief, nothing is left to stop it. Let us prove it." },
+              { "text": "It speeds up on its own.", "correct": false, "feedback": "But nothing is pushing it any more. Motion should not appear from nowhere." }
             ]
           },
           {
             "type": "notebook",
-            "text": "So perhaps stopping is NOT the nature of things. Perhaps the grass, the road, the air — these are what stop the cart. Remove them, and motion would simply... continue. Let me build surfaces of different smoothness and see."
+            "text": "This overturns everything. Motion does not need a mover to KEEP going. The push was needed only to START it. Once moving, the stone would carry on by itself forever — it is friction, not the stone's nature, that brings it to rest. So a force is not what SUSTAINS motion. A force is what CHANGES it."
+          },
+          {
+            "type": "question",
+            "prompt": "If that is true, then what is a push (a force) actually FOR?",
+            "options": [
+              { "text": "To keep an object moving once it is going.", "correct": false, "feedback": "But we just argued a frictionless object keeps going with no push at all. So a force must be for something else." },
+              { "text": "To CHANGE an object's motion — to start it, stop it, speed it up, slow it, or turn it.", "correct": true, "feedback": "Exactly. No change without a net force; no net force without a change. This is the whole of the First Law." },
+              { "text": "Only to make heavy things move, not light things.", "correct": false, "feedback": "Weight matters for HOW MUCH change (that is the next law) — but any change at all needs a force." }
+            ]
+          },
+          {
+            "type": "notebook",
+            "text": "Let me name this stubbornness. Every object resists changes to its motion — a resting stone resists being moved, a gliding stone resists being stopped. I will call this property inertia. Now to the workbench: let me build surfaces of every smoothness, give the stone one push, and watch what inertia does as I steal less and less of its motion."
           }
         ]
       },
@@ -105,21 +126,38 @@
         "segments": [
           {
             "type": "notebook",
-            "text": "17th of June. The garrison asked me a practical question: with the same charge of gunpowder, why does a heavy cannonball fly differently from a light one? To answer, I must understand exactly how force, mass and motion are tied together."
+            "text": "17th of June. The First Law told me THAT a force changes motion. It did not tell me HOW MUCH. The garrison sharpens the question for me: with one identical charge of gunpowder, a light ball screams across the valley while a heavy one barely clears the wall. Same push, wildly different motion. If I can capture the exact rule, I can aim any cannon on Earth. This is worth getting right."
+          },
+          {
+            "type": "notebook",
+            "text": "Let me first name what I am even measuring. The push, I call the force, F. The 'quickness of speeding up' — how fast the velocity grows each second — I call the acceleration, a. And the amount of stuff in the ball, its heaviness-to-move, I call its mass, m. My rule must connect these three. Two suspects clearly matter: a bigger force, and a smaller mass. But I refuse to guess the formula. I will isolate one suspect at a time — the only honest way to find a law."
           },
           {
             "type": "observation",
-            "text": "I will not guess a formula. I will build it, one relationship at a time — first how force affects motion, then how mass does, and only then combine them.",
-            "annotation": "Rediscovery, not recitation."
+            "text": "The discipline is simple and strict: to learn what force does, I must HOLD THE MASS FIXED and change only the force. To learn what mass does, I HOLD THE FORCE FIXED and change only the mass. Change two things at once and I learn nothing. Change one, and nature answers cleanly.",
+            "annotation": "Isolate one variable at a time — this is how a law is discovered, not recited."
           },
           {
             "type": "question",
-            "prompt": "Before any experiment: if I push the SAME cart twice as hard, what happens to how quickly it speeds up (its acceleration)?",
+            "prompt": "First suspect — force. Holding the mass fixed, I push the SAME cart twice as hard. What happens to its acceleration?",
             "options": [
-              { "text": "It also doubles.", "correct": true, "feedback": "Let's confirm it — hold the mass fixed and vary the force." },
-              { "text": "It stays the same.", "correct": false, "feedback": "A harder push surely does more — test it and see." },
-              { "text": "It halves.", "correct": false, "feedback": "More push giving less acceleration? Let's check." }
+              { "text": "It also doubles.", "correct": true, "feedback": "That is the natural guess — twice the cause, twice the effect. Hold mass fixed on the bench and confirm it." },
+              { "text": "It stays the same.", "correct": false, "feedback": "A harder shove surely produces more change than a gentle one. Test it." },
+              { "text": "It halves.", "correct": false, "feedback": "More push giving LESS response would be very strange. Let the experiment decide." }
             ]
+          },
+          {
+            "type": "question",
+            "prompt": "Second suspect — mass. Now holding the force fixed, I load the cart until it is twice as heavy. What happens to its acceleration?",
+            "options": [
+              { "text": "It doubles.", "correct": false, "feedback": "More stuff making it EASIER to speed up? Picture pushing a full matatu versus an empty one." },
+              { "text": "It halves.", "correct": true, "feedback": "Yes — mass is resistance. Twice the mass, half the response to the same push. We will see it exactly on the bench." },
+              { "text": "It stays the same.", "correct": false, "feedback": "Then a loaded lorry and a bicycle would leap forward alike under one finger. They plainly do not." }
+            ]
+          },
+          {
+            "type": "notebook",
+            "text": "Two clean guesses, then. Force helps acceleration; mass fights it. But guesses are not knowledge. To the bench: I will measure the acceleration directly as I turn each dial, watch the numbers, and let the pattern — not my hope — write the law."
           }
         ]
       },
@@ -137,24 +175,24 @@
         "proportionality": [
           {
             "id": "f-prop-a",
-            "title": "Step 1 — Force vs Acceleration",
+            "title": "Step 1 — Force sets the pace  (a ∝ F)",
             "hold": "mass",
             "vary": "force",
-            "insight": "Hold the mass fixed. Double the force → the acceleration doubles. Force and acceleration are proportional:  a ∝ F."
+            "insight": "Keep the mass locked and slide the force dial. Watch the acceleration read-out track it in lockstep: double the force and the acceleration doubles; triple it and it triples. The ratio a ÷ F never changes. Acceleration is directly proportional to force:  a ∝ F."
           },
           {
             "id": "m-prop-a",
-            "title": "Step 2 — Mass vs Acceleration",
+            "title": "Step 2 — Mass fights back  (a ∝ 1/m)",
             "hold": "force",
             "vary": "mass",
-            "insight": "Now hold the force fixed. Double the mass → the acceleration halves. Mass resists acceleration:  a ∝ 1/m."
+            "insight": "Now lock the force and load the cart heavier. The acceleration collapses: double the mass and the acceleration halves; triple it and it drops to a third. This time it is the PRODUCT m × a that stays fixed. Acceleration is inversely proportional to mass:  a ∝ 1/m."
           },
           {
             "id": "combine",
-            "title": "Step 3 — Put them together",
+            "title": "Step 3 — One rule from two patterns  (F = m·a)",
             "hold": "none",
             "vary": "both",
-            "insight": "If a ∝ F and a ∝ 1/m, then a = F/m. Rearranged, this is  F = m × a. You derived it from your own data."
+            "insight": "Two proportionalities, one object. If a grows with F, and a shrinks with m, the only rule that honours both at once is  a = F ÷ m. Multiply across and the cannon-master's law appears:  F = m × a. You did not memorise it — you built it from your own measurements, exactly as Euler did."
           }
         ],
         "annotations": [
@@ -211,21 +249,43 @@
         "segments": [
           {
             "type": "notebook",
-            "text": "9th of August. I sat in a small boat on the lake and pushed against the wooden dock. To my surprise, the boat slid backward — even though the dock did not move. I pushed the dock, yet I was the one sent away."
+            "text": "9th of August. On Lake Naivasha today, a puzzle that I cannot shake. I sat in a small boat and pushed hard against the solid wooden jetty. The jetty did not budge — yet MY boat shot backward across the water. I pushed the jetty away from me, and somehow it was I who was sent away. Who pushed me? I touched nothing but the jetty."
+          },
+          {
+            "type": "notebook",
+            "text": "The First Law is strict with me: my boat's motion CHANGED, so a force must have acted on my boat. But my hands were on the jetty, not on my own boat. The only thing in contact with me was the jetty itself. There is only one possibility left, strange as it sounds: when I pushed the jetty, the jetty pushed back on ME."
           },
           {
             "type": "observation",
-            "text": "Then I pushed off a second, heavier boat. Both boats moved apart — but mine, the lighter one, moved much faster. The push was one thing, yet it produced two motions.",
-            "annotation": "One push. Two objects move. Always opposite directions."
+            "text": "To test it where nothing is bolted down, I drifted beside a second, heavier boat and pushed off it. Both boats slid apart — not just the one I shoved. And mine, the lighter one, sped away far faster than the heavy one crept. A single push, yet two motions, always in opposite directions.",
+            "annotation": "One push, two moving boats — never just one. And the lighter boat always wins the speed."
           },
           {
             "type": "question",
-            "prompt": "When I push the heavy boat away, how does the force IT feels compare to the force MY boat feels?",
+            "prompt": "I push the heavy boat away. How does the force IT feels compare with the force pushing back on MY boat?",
             "options": [
-              { "text": "My boat pushes it harder than it pushes back.", "correct": false, "feedback": "Then why do I move at all? Watch the two forces carefully." },
-              { "text": "The forces are equal, but opposite in direction.", "correct": true, "feedback": "Yes — equal and opposite. The different speeds come from different masses." },
-              { "text": "Only my boat feels a force.", "correct": false, "feedback": "But the other boat moves too — so it must feel a force as well." }
+              { "text": "My boat pushes it harder than it pushes back on me.", "correct": false, "feedback": "Then the forces would be lopsided — but watch the vectors on the bench: they are mirror images, always the same length." },
+              { "text": "Equal in strength, exactly opposite in direction.", "correct": true, "feedback": "Yes. A force is never lonely: it is always one half of a pair, and the two halves are equal and opposite, acting on two different bodies." },
+              { "text": "Only my boat feels a force; the heavy boat feels none.", "correct": false, "feedback": "But the heavy boat moved too — and by the First Law, no motion changes without a force acting on it." }
             ]
+          },
+          {
+            "type": "notebook",
+            "text": "So forces are never solitary. They come in pairs — my boat on the other, the other on mine — equal in size, opposite in direction, and crucially acting on TWO DIFFERENT bodies. That last point dissolves a trap: if the two forces are equal and opposite, why doesn't everything simply cancel and stay still? Because they do not act on the same object! One force acts on my boat, the other on the heavy boat. Each boat feels only its own single push — and so each one moves."
+          },
+          {
+            "type": "question",
+            "prompt": "The push on each boat is equal. So why does my light boat race off while the heavy one barely drifts?",
+            "options": [
+              { "text": "Because the light boat somehow received a bigger force.", "correct": false, "feedback": "No — the forces are equal, remember. The difference must come from the boats themselves, not the push." },
+              { "text": "Because of the Second Law: equal force, but a = F/m — less mass means more acceleration.", "correct": true, "feedback": "Beautiful. The Third Law hands each boat the same force; the Second Law then shares out the motion by mass. All three laws working as one." },
+              { "text": "Because water pushes light boats harder.", "correct": false, "feedback": "The water is nearly the same for both. Look inside the boats: it is their mass that differs." }
+            ]
+          },
+          {
+            "type": "notebook",
+            "text": "Here is the quiet triumph: this new law does not replace the others — it completes them. The Third Law says the two boats get equal and opposite forces. The Second Law (a = F/m) says the lighter one must therefore accelerate more. The First Law says neither would have moved at all without a force. To the bench — let me push two bodies apart and watch the pair of forces, and the two motions they create.",
+            "annotation": null
           }
         ]
       },
