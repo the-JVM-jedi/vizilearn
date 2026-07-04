@@ -12,6 +12,7 @@ import { PhysicsScene } from './physics.js';
 import { Challenge } from './challenges.js';
 import { renderDiagram } from './diagrams.js';
 import { LessonRenderer } from './renderer.js';
+import { sound } from './audio.js';
 import fallbackLesson from '../data/newton-laws.json';
 
 const $ = (sel) => document.querySelector(sel);
@@ -43,9 +44,25 @@ async function loadLessonData() {
 const deps = {
   createScene: (container, opts) => new PhysicsScene(container, opts),
   createChallenge: (container, scene, config, onWin) =>
-    new Challenge(container, scene, config, onWin),
+    new Challenge(container, scene, config, onWin, sound),
   renderDiagram,
+  sound,
 };
+
+/** A floating button that lets the learner mute/unmute the sound effects. */
+function createSoundToggle() {
+  const button = document.createElement('button');
+  button.className = 'sound-toggle';
+  button.setAttribute('aria-label', 'Toggle sound');
+  button.textContent = '🔊';
+  button.addEventListener('click', () => {
+    sound.unlock();
+    const muted = sound.toggleMute();
+    button.textContent = muted ? '🔇' : '🔊';
+    if (!muted) sound.click();
+  });
+  document.body.appendChild(button);
+}
 
 function initSandbox(store) {
   const section = $('#sandbox-section');
@@ -117,6 +134,8 @@ export async function init() {
     setTimeout(() => loading.classList.add('hidden'), CONFIG.timing.fadeOut);
   }, CONFIG.timing.loadingMin);
 
+  createSoundToggle();
+
   const renderer = new LessonRenderer(store, $('#acts-container'), deps);
   renderer.onAllActsComplete = () => {
     initSandbox(store);
@@ -125,6 +144,8 @@ export async function init() {
   };
 
   $('#btn-begin').addEventListener('click', () => {
+    sound.unlock(); // first user gesture — unlock audio, then play a soft cue
+    sound.reveal();
     $('#hero').classList.add('hidden');
     renderer.render();
   });

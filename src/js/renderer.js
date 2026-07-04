@@ -128,10 +128,12 @@ export class LessonRenderer {
           button.classList.add('correct');
           feedback.classList.add('is-right');
           optionButtons.forEach((other) => (other.disabled = true));
+          this.deps.sound?.correct();
         } else {
           button.classList.add('incorrect');
           button.disabled = true;
           feedback.classList.add('is-wrong');
+          this.deps.sound?.wrong();
         }
       });
       return button;
@@ -174,6 +176,7 @@ export class LessonRenderer {
     const revealBtn = el('button', 'btn btn-secondary reveal-btn', 'Reveal what you discovered →');
     revealBtn.addEventListener('click', () => {
       revealBtn.classList.add('hidden');
+      this.deps.sound?.reveal();
       const disc = this.actEls[index].querySelector('.discovery-block');
       if (disc) {
         disc.classList.remove('hidden');
@@ -259,6 +262,7 @@ export class LessonRenderer {
       (exp.sliders || []).forEach((s) => this._applyLiveSlider(s, values[s.id], scene, bodies));
 
       const driveValue = driveSlider ? values[driveSlider.id] : 0.03;
+      this.deps.sound?.push();
       if (exp.kind === 'force-accel') {
         scene.setAirFriction(0);
         scene.setConstantForce(firstBody.id, driveValue * CONFIG.physics.forceScale * 1000);

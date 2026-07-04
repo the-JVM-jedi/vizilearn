@@ -21,11 +21,12 @@ export class Challenge {
    * @param {object} config  lesson challenge config
    * @param {function} [onWin]  called once when the challenge is won
    */
-  constructor(container, scene, config, onWin = () => {}) {
+  constructor(container, scene, config, onWin = () => {}, sound = null) {
     this.container = container;
     this.scene = scene;
     this.config = config;
     this.onWin = onWin;
+    this.sound = sound;
     this.state = createChallengeState(config.maxAttempts || 5);
     this.controls = config.controls || (config.control ? [config.control] : []);
     this.values = {};
@@ -93,6 +94,7 @@ export class Challenge {
     );
     const impulse = driveControl ? this.values[driveControl.id] : 0.02;
     this.scene.applyImpulse('player', impulse);
+    if (this.sound) this.sound.push();
 
     this._renderUI(); // re-render so the Fire button reads as disabled in flight
     this._watchForRest();
@@ -127,7 +129,10 @@ export class Challenge {
     this.state = recordAttempt(this.state, evaluation);
     if (this.state.status === 'won' && !this._won) {
       this._won = true;
+      if (this.sound) this.sound.win();
       this.onWin();
+    } else if (this.state.status === 'lost' && this.sound) {
+      this.sound.lose();
     }
     this._renderUI(evaluation);
   }

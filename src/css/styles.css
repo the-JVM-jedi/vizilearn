@@ -337,6 +337,30 @@ body {
   line-height: 1.7;
 }
 
+/* --- Sound toggle (floating) --- */
+.sound-toggle {
+  position: fixed;
+  top: var(--space-6);
+  right: var(--space-6);
+  z-index: 900;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: var(--border-subtle);
+  background: var(--bg-glass);
+  backdrop-filter: blur(8px);
+  font-size: var(--text-xl);
+  line-height: 1;
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.sound-toggle:hover {
+  transform: scale(1.08);
+  box-shadow: var(--shadow-glow-blue);
+}
+
 /* --- Keyframes --- */
 @keyframes fadeIn {
   from { opacity: 0; }
