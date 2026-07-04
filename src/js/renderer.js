@@ -111,23 +111,34 @@ export class LessonRenderer {
   _buildQuestion(seg) {
     const card = el('div', 'poe-card');
     card.appendChild(el('p', 'poe-prompt', seg.prompt));
-    const opts = el('div', 'poe-options');
+    const optionsWrap = el('div', 'poe-options');
     const feedback = el('p', 'poe-feedback hidden');
 
-    seg.options.forEach((opt) => {
-      const btn = el('button', 'btn btn-option', opt.text);
-      btn.addEventListener('click', () => {
-        if (card.classList.contains('answered')) return;
-        card.classList.add('answered');
-        btn.classList.add(opt.correct ? 'correct' : 'incorrect');
-        opts.querySelectorAll('button').forEach((b) => (b.disabled = true));
-        feedback.textContent = opt.feedback || (opt.correct ? 'Correct!' : 'Not quite.');
-        feedback.classList.remove('hidden');
+    // A wrong guess is ruled out (disabled) but the student keeps trying other
+    // options until they get it right — no more being locked out after one miss.
+    const optionButtons = seg.options.map((option) => {
+      const button = el('button', 'btn btn-option', option.text);
+      button.addEventListener('click', () => {
+        if (card.classList.contains('solved')) return;
+        feedback.classList.remove('hidden', 'is-right', 'is-wrong');
+        feedback.textContent =
+          option.feedback || (option.correct ? 'Correct!' : 'Not quite — try another.');
+        if (option.correct) {
+          card.classList.add('solved');
+          button.classList.add('correct');
+          feedback.classList.add('is-right');
+          optionButtons.forEach((other) => (other.disabled = true));
+        } else {
+          button.classList.add('incorrect');
+          button.disabled = true;
+          feedback.classList.add('is-wrong');
+        }
       });
-      opts.appendChild(btn);
+      return button;
     });
 
-    card.append(opts, feedback);
+    optionButtons.forEach((button) => optionsWrap.appendChild(button));
+    card.append(optionsWrap, feedback);
     return card;
   }
 

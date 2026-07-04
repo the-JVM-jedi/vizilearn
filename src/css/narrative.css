@@ -84,4 +84,15 @@
   background: var(--accent-blue-dim);
   color: var(--text-primary);
   font-weight: 500;
+  transition: background var(--duration-fast) var(--ease-out);
+}
+
+.poe-feedback.is-right {
+  background: rgba(105, 219, 124, 0.15);
+  color: var(--accent-green);
+}
+
+.poe-feedback.is-wrong {
+  background: rgba(255, 107, 107, 0.12);
+  color: var(--accent-red);
 }
