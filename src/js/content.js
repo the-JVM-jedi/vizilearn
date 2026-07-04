@@ -62,6 +62,9 @@ function validateAct(act, index) {
   if (!isObject(act.experiment)) {
     throw new LessonValidationError(`${where}.experiment is required.`);
   }
+  if (!Array.isArray(act.experiment.bodies) || act.experiment.bodies.length === 0) {
+    throw new LessonValidationError(`${where}.experiment.bodies must be a non-empty array.`);
+  }
   if (!isObject(act.discovery) || !isNonEmptyString(act.discovery.statement)) {
     throw new LessonValidationError(`${where}.discovery.statement is required.`);
   }

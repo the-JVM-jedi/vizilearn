@@ -26,7 +26,7 @@ function validLesson() {
             },
           ],
         },
-        experiment: { kind: 'friction-slide' },
+        experiment: { kind: 'friction-slide', bodies: [{ id: 'b', shape: 'rectangle', mass: 1 }] },
         discovery: { statement: 'a law' },
         challenge: { type: 'reach-x' },
         diagram: { type: 'mermaid', code: 'graph LR' },
@@ -110,6 +110,15 @@ describe('validateLesson — act shape', () => {
     const l = clone(validLesson());
     delete l.acts[0].experiment;
     expect(() => validateLesson(l)).toThrow(/experiment is required/);
+  });
+
+  it('rejects experiment without a bodies array', () => {
+    const l = clone(validLesson());
+    delete l.acts[0].experiment.bodies;
+    expect(() => validateLesson(l)).toThrow(/experiment.bodies must be a non-empty array/);
+    const l2 = clone(validLesson());
+    l2.acts[0].experiment.bodies = [];
+    expect(() => validateLesson(l2)).toThrow(/experiment.bodies must be a non-empty array/);
   });
 
   it('rejects missing discovery statement', () => {
