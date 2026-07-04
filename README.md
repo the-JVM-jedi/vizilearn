@@ -25,7 +25,7 @@ npm run test:coverage # unit suite + coverage (100% on logic modules)
 ```
 
 The app works fully offline with **zero API keys** — content ships as a hand-crafted
-lesson (`src/data/newton-laws.json`). AI generation is an *optional* enhancement (see
+lesson / but in this case I used a one time AI generated content as the assessment instruction dictates. (`src/data/newton-laws.json`). AI generation is an *optional* enhancement (see
 [AI generation](#ai-generation)).
 
 ---
