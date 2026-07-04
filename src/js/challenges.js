@@ -47,9 +47,9 @@ export class Challenge {
   }
 
   _resetBody() {
-    const s = this.config.setup;
-    const startX = s.startX ?? 100;
-    const mass = s.bodyMass ?? s.boatMass ?? this._controlDefault('mass') ?? 3;
+    const setup = this.config.setup;
+    const startX = setup.startX ?? 100;
+    const mass = setup.bodyMass ?? setup.boatMass ?? this._controlDefault('mass') ?? 3;
     this.scene.loadBodies([
       {
         id: 'player',
@@ -63,12 +63,12 @@ export class Challenge {
         mass,
       },
     ]);
-    this.scene.setAirFriction(s.friction ?? 0.02);
+    this.scene.setAirFriction(setup.friction ?? 0.02);
   }
 
   _controlDefault(target) {
-    const c = this.controls.find((ctrl) => ctrl.target === target);
-    return c ? c.default : undefined;
+    const match = this.controls.find((control) => control.target === target);
+    return match ? match.default : undefined;
   }
 
   _fire() {
@@ -144,9 +144,9 @@ export class Challenge {
     const panel = document.createElement('div');
     panel.className = 'challenge-panel';
 
-    this.controls.forEach((ctrl) => {
-      if (this.values[ctrl.id] == null) this.values[ctrl.id] = ctrl.default;
-      panel.appendChild(this._buildSlider(ctrl));
+    this.controls.forEach((control) => {
+      if (this.values[control.id] == null) this.values[control.id] = control.default;
+      panel.appendChild(this._buildSlider(control));
     });
 
     const actions = document.createElement('div');
@@ -169,48 +169,48 @@ export class Challenge {
     this.container.appendChild(panel);
   }
 
-  _buildSlider(ctrl) {
-    const wrap = document.createElement('div');
-    wrap.className = 'slider-control';
+  _buildSlider(control) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'slider-control';
     const label = document.createElement('label');
-    label.textContent = ctrl.label;
-    const value = document.createElement('span');
-    value.className = 'slider-value';
-    value.textContent = this.values[ctrl.id];
+    label.textContent = control.label;
+    const valueLabel = document.createElement('span');
+    valueLabel.className = 'slider-value';
+    valueLabel.textContent = this.values[control.id];
     const input = document.createElement('input');
     input.type = 'range';
-    input.min = ctrl.min;
-    input.max = ctrl.max;
-    input.step = ctrl.step;
-    input.value = this.values[ctrl.id];
+    input.min = control.min;
+    input.max = control.max;
+    input.step = control.step;
+    input.value = this.values[control.id];
     input.addEventListener('input', () => {
-      const v = parseFloat(input.value);
-      this.values[ctrl.id] = v;
-      value.textContent = v;
+      const parsedValue = parseFloat(input.value);
+      this.values[control.id] = parsedValue;
+      valueLabel.textContent = parsedValue;
     });
-    label.appendChild(value);
-    wrap.appendChild(label);
-    wrap.appendChild(input);
-    return wrap;
+    label.appendChild(valueLabel);
+    wrapper.appendChild(label);
+    wrapper.appendChild(input);
+    return wrapper;
   }
 
   _buildFeedback(evaluation) {
-    const fb = document.createElement('div');
-    fb.className = 'challenge-feedback';
+    const feedbackEl = document.createElement('div');
+    feedbackEl.className = 'challenge-feedback';
     if (this.state.status === 'won') {
-      fb.classList.add('is-win');
-      fb.textContent = this.config.successText || 'You did it!';
+      feedbackEl.classList.add('is-win');
+      feedbackEl.textContent = this.config.successText || 'You did it!';
     } else if (this.state.status === 'lost') {
-      fb.classList.add('is-lose');
-      fb.textContent = `${this.config.failText || 'Out of attempts.'} (The target was ${
+      feedbackEl.classList.add('is-lose');
+      feedbackEl.textContent = `${this.config.failText || 'Out of attempts.'} (The target was ${
         this.config.setup.targetX
       }.)`;
     } else {
-      fb.classList.add('is-try');
+      feedbackEl.classList.add('is-try');
       const hint = evaluation.direction === 'short' ? 'Too soft — push harder.' : 'Too hard — ease off.';
-      fb.textContent = `${this.config.failText || 'Try again.'} ${hint}`;
+      feedbackEl.textContent = `${this.config.failText || 'Try again.'} ${hint}`;
     }
-    return fb;
+    return feedbackEl;
   }
 
   destroy() {

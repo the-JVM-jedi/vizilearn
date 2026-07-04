@@ -78,28 +78,28 @@ export class PhysicsScene {
   loadBodies(bodyConfigs) {
     this.clearBodies();
     this._lastConfig = JSON.parse(JSON.stringify(bodyConfigs));
-    bodyConfigs.forEach((cfg) => this._createBody(cfg));
+    bodyConfigs.forEach((config) => this._createBody(config));
     return this;
   }
 
-  _createBody(cfg) {
+  _createBody(config) {
     // We draw each body ourselves in the overlay (gradient, glow, face, trail),
     // so Matter's own flat fill is switched off with render.visible = false.
-    const render = { fillStyle: cfg.color || CONFIG.colors.accentGold, visible: false };
+    const render = { fillStyle: config.color || CONFIG.colors.accentGold, visible: false };
     let body;
-    if (cfg.shape === 'circle') {
-      body = Bodies.circle(cfg.x, cfg.y, cfg.radius, { render, frictionAir: 0.02 });
+    if (config.shape === 'circle') {
+      body = Bodies.circle(config.x, config.y, config.radius, { render, frictionAir: 0.02 });
     } else {
-      body = Bodies.rectangle(cfg.x, cfg.y, cfg.width, cfg.height, {
+      body = Bodies.rectangle(config.x, config.y, config.width, config.height, {
         render,
         frictionAir: 0.02,
         chamfer: { radius: 8 },
       });
     }
-    Body.setMass(body, cfg.mass || 1);
-    this.bodies.set(cfg.id, body);
-    this.meta.set(cfg.id, { ...cfg });
-    this._trails.set(cfg.id, []);
+    Body.setMass(body, config.mass || 1);
+    this.bodies.set(config.id, body);
+    this.meta.set(config.id, { ...config });
+    this._trails.set(config.id, []);
     World.add(this.engine.world, body);
     return body;
   }
