@@ -90,7 +90,7 @@
         "type": "reach-x",
         "kind": "friction-slide",
         "gravityY": 0,
-        "setup": { "friction": 0.02, "startX": 100, "targetX": 620, "tolerance": 34, "bodyMass": 5 },
+        "setup": { "friction": 0.02, "startX": 90, "targetX": 500, "tolerance": 45, "bodyMass": 5 },
         "control": { "id": "push", "label": "Push force", "min": 0.005, "max": 0.06, "step": 0.001, "default": 0.02, "target": "impulse" },
         "maxAttempts": 6,
         "successText": "Perfect delivery! With low friction, the right push carries the crate exactly to the target.",
@@ -193,7 +193,7 @@
         "type": "reach-x",
         "kind": "force-accel",
         "gravityY": 0,
-        "setup": { "startX": 90, "targetX": 640, "tolerance": 36, "friction": 0.01 },
+        "setup": { "startX": 80, "targetX": 560, "tolerance": 45, "friction": 0.02 },
         "controls": [
           { "id": "force", "label": "Launch force", "min": 0.01, "max": 0.08, "step": 0.002, "default": 0.03, "target": "force" },
           { "id": "mass", "label": "Cannonball mass", "min": 1, "max": 6, "step": 1, "default": 2, "target": "mass" }
@@ -276,7 +276,7 @@
         "type": "reach-x",
         "kind": "action-reaction",
         "gravityY": 0,
-        "setup": { "startX": 120, "targetX": 640, "tolerance": 40, "boatMass": 4 },
+        "setup": { "startX": 120, "targetX": 600, "tolerance": 45, "boatMass": 4 },
         "control": { "id": "throw", "label": "Stone throw strength", "min": 0.01, "max": 0.05, "step": 0.005, "default": 0.02, "target": "impulse" },
         "maxAttempts": 8,
         "successText": "You crossed the lake with nothing but Newton's Third Law. Every stone thrown back pushed you forward.",
