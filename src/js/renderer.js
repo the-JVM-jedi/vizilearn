@@ -138,7 +138,6 @@ export class LessonRenderer {
 
     const scene = this.deps.createScene(canvasContainer, { gravityY: exp.gravityY });
     scene.loadBodies(exp.bodies);
-    this._applyAnnotations(scene, exp);
     scene.run();
     this.scenes.push(scene);
 
@@ -166,12 +165,28 @@ export class LessonRenderer {
     return block;
   }
 
-  _applyAnnotations(scene, exp) {
-    if (!Array.isArray(exp.annotations) || !exp.bodies.length) return;
-    const alwaysOn = exp.annotations.filter((a) => a.trigger === 'always');
-    if (alwaysOn.length) {
-      scene.setAnnotations(alwaysOn.map((a) => ({ bodyId: exp.bodies[0].id, text: a.text })));
-    }
+  /** The current value of the slider whose target is 'friction' (or null). */
+  _frictionSliderValue(exp, values) {
+    const frictionSlider = (exp.sliders || []).find((s) => s.target === 'friction');
+    return frictionSlider ? values[frictionSlider.id] : null;
+  }
+
+  /**
+   * Recompute which annotations are active and hand them to the scene.
+   * 'always' annotations are permanent; 'friction-zero' appears only when the
+   * friction slider is at (near) zero — this is Act 1's core "aha" moment.
+   */
+  _refreshAnnotations(scene, exp, values) {
+    if (!Array.isArray(exp.annotations) || !exp.bodies || !exp.bodies.length) return;
+    const frictionValue = this._frictionSliderValue(exp, values);
+    const active = exp.annotations.filter((annotation) => {
+      if (annotation.trigger === 'always') return true;
+      if (annotation.trigger === 'friction-zero') {
+        return frictionValue != null && frictionValue <= 0.02;
+      }
+      return false;
+    });
+    scene.setAnnotations(active.map((a) => ({ bodyId: exp.bodies[0].id, text: a.text })));
   }
 
   _buildControls(exp, scene, readout) {
@@ -186,12 +201,14 @@ export class LessonRenderer {
         this._buildSlider(slider, (v) => {
           values[slider.id] = v;
           this._applyLiveSlider(slider, v, scene, bodies);
+          this._refreshAnnotations(scene, exp, values);
         })
       );
       // Apply initial value immediately.
       this._applyLiveSlider(slider, slider.default, scene, bodies);
     });
 
+    this._refreshAnnotations(scene, exp, values);
     controls.appendChild(this._buildActionButton(exp, scene, values, firstBody, bodies, readout));
     return controls;
   }
