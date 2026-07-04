@@ -37,6 +37,7 @@ export class PhysicsScene {
     this.target = null; // {x, tolerance, label}
     this._tickCb = null;
     this._lastConfig = null;
+    this._running = false;
 
     this.engine = Engine.create();
     this.engine.gravity.y = opts.gravityY ?? CONFIG.physics.gravityY;
@@ -221,13 +222,19 @@ export class PhysicsScene {
     });
   }
 
+  /** Start the render + physics loops. Idempotent: safe to call repeatedly. */
   run() {
+    if (this._running) return this;
+    this._running = true;
     Render.run(this.render);
     Runner.run(this.runner, this.engine);
     return this;
   }
 
+  /** Pause the loops. Idempotent. */
   stop() {
+    if (!this._running) return this;
+    this._running = false;
     Render.stop(this.render);
     Runner.stop(this.runner);
     return this;

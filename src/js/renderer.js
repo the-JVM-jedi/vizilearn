@@ -25,7 +25,7 @@ export class LessonRenderer {
     this.store = store;
     this.mount = mount;
     this.deps = deps;
-    this.scenes = []; // live PhysicsScene instances, for teardown
+    this.sceneRecords = []; // { scene, actIndex } — for lifecycle + teardown
     this.challenges = [];
     this.actEls = [];
     this.currentIndex = -1;
@@ -46,6 +46,12 @@ export class LessonRenderer {
   showAct(index) {
     this.actEls.forEach((s, i) => s.classList.toggle('hidden', i !== index));
     this.currentIndex = index;
+    // Only the visible act's simulations should run — pause the rest so we are
+    // never animating several off-screen Matter.js engines at once.
+    this.sceneRecords.forEach(({ scene, actIndex }) => {
+      if (actIndex === index) scene.run();
+      else scene.stop();
+    });
     const section = this.actEls[index];
     if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -141,8 +147,7 @@ export class LessonRenderer {
     // A pure F=ma demo needs no drag: a constant force must give a constant,
     // visible acceleration rather than decaying to a terminal velocity.
     if (exp.kind === 'force-accel') scene.setAirFriction(0);
-    scene.run();
-    this.scenes.push(scene);
+    this.sceneRecords.push({ scene, actIndex: index });
 
     const readout = el('div', 'readout hidden');
     scene.onTick((rows) => this._updateReadout(readout, rows, exp));
@@ -396,7 +401,7 @@ export class LessonRenderer {
     wrap.appendChild(continueBtn);
 
     const scene = this.deps.createScene(canvasContainer, { gravityY: cfg.gravityY });
-    this.scenes.push(scene);
+    this.sceneRecords.push({ scene, actIndex: index });
     const challenge = this.deps.createChallenge(uiContainer, scene, cfg, () => {
       continueBtn.classList.remove('hidden');
     });
@@ -411,7 +416,7 @@ export class LessonRenderer {
   }
 
   destroy() {
-    this.scenes.forEach((s) => s.destroy && s.destroy());
+    this.sceneRecords.forEach(({ scene }) => scene.destroy && scene.destroy());
     this.challenges.forEach((c) => c.destroy && c.destroy());
   }
 }
