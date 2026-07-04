@@ -51,7 +51,12 @@ export const CONFIG = {
     // Scale factor applied to slider "force" values before feeding Matter forces.
     forceScale: 0.001,
     velocityArrowScale: 4, // px per unit velocity, for the drawn arrow
-    forceArrowScale: 8000, // px per unit force, for the drawn arrow
+    // Slider "impulse" values are multiplied by this before becoming a launch
+    // velocity (Δv = impulse · impulseScale / mass).
+    impulseScale: 1000,
+    // Launch velocity is clamped to this many px/step so a hard push can never
+    // exceed the containment walls' thickness and tunnel out of the world.
+    maxLaunchSpeed: 30,
   },
 
   // --- Timing (ms) ---

@@ -13,6 +13,7 @@ import {
   impulseToVelocity,
   annotationPosition,
   vectorMagnitude,
+  clamp,
 } from './physics-core.js';
 
 const { Engine, Render, Runner, Bodies, Body, World, Events, Composite } = Matter;
@@ -31,6 +32,7 @@ export class PhysicsScene {
     this.bodies = new Map(); // id -> Matter.Body
     this.meta = new Map(); // id -> body config (label, color, mass, shape)
     this.forces = new Map(); // id -> {x,y} constant force applied each tick
+    this._previousSpeed = new Map(); // id -> speed last tick, for measured accel
     this.annotations = []; // [{bodyId, text}]
     this.target = null; // {x, tolerance, label}
     this._tickCb = null;
@@ -124,7 +126,9 @@ export class PhysicsScene {
   applyImpulse(bodyId, impulseX) {
     const b = this.bodies.get(bodyId);
     if (!b) return;
-    const dv = impulseToVelocity(impulseX * 1000, b.mass);
+    const rawVelocity = impulseToVelocity(impulseX * CONFIG.physics.impulseScale, b.mass);
+    const max = CONFIG.physics.maxLaunchSpeed;
+    const dv = clamp(rawVelocity, -max, max);
     Body.setVelocity(b, { x: dv, y: b.velocity.y });
   }
 
@@ -194,12 +198,23 @@ export class PhysicsScene {
       if (!this._tickCb) return;
       const readouts = [];
       this.bodies.forEach((b, id) => {
-        const f = this.forces.get(id);
+        const appliedForce = this.forces.get(id);
+        const speed = vectorMagnitude(b.velocity.x, b.velocity.y);
+        const previousSpeed = this._previousSpeed.get(id) ?? 0;
+        // Report a = F/m ONLY while the body is genuinely speeding up. A body
+        // pinned against a wall (or at terminal velocity) is not accelerating,
+        // so it must read zero — otherwise the F=ma readout would contradict
+        // the very lesson it teaches.
+        const isAccelerating = speed - previousSpeed > 0.001;
+        this._previousSpeed.set(id, speed);
         readouts.push({
           id,
           x: b.position.x,
-          speed: vectorMagnitude(b.velocity.x, b.velocity.y),
-          acceleration: f ? accelerationFromForce(vectorMagnitude(f.x, f.y), b.mass) : 0,
+          speed,
+          acceleration:
+            appliedForce && isAccelerating
+              ? accelerationFromForce(vectorMagnitude(appliedForce.x, appliedForce.y), b.mass)
+              : 0,
         });
       });
       this._tickCb(readouts);
