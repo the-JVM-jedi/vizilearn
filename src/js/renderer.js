@@ -30,6 +30,7 @@ export class LessonRenderer {
     this.actEls = [];
     this.currentIndex = -1;
     this.onAllActsComplete = () => {};
+    this.onActChange = () => {}; // (index, total) — drives the progress bar
   }
 
   /** Build every act (hidden) and reveal the first. */
@@ -52,6 +53,7 @@ export class LessonRenderer {
       if (actIndex === index) scene.run();
       else scene.stop();
     });
+    this.onActChange(index, this.actEls.length);
     const section = this.actEls[index];
     if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }

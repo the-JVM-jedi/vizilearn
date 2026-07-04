@@ -49,6 +49,17 @@ const deps = {
   sound,
 };
 
+/** A slim progress bar pinned to the top of the viewport. */
+function createProgressBar() {
+  const track = document.createElement('div');
+  track.className = 'progress-track';
+  const fill = document.createElement('div');
+  fill.className = 'progress-fill';
+  track.appendChild(fill);
+  document.body.appendChild(track);
+  return fill;
+}
+
 /** A floating button that lets the learner mute/unmute the sound effects. */
 function createSoundToggle() {
   const button = document.createElement('button');
@@ -135,10 +146,16 @@ export async function init() {
   }, CONFIG.timing.loadingMin);
 
   createSoundToggle();
+  const progressFill = createProgressBar();
 
   const renderer = new LessonRenderer(store, $('#acts-container'), deps);
+  // Progress spans the acts plus a final step for the sandbox/finish.
+  renderer.onActChange = (index, total) => {
+    progressFill.style.width = `${((index + 1) / (total + 1)) * 100}%`;
+  };
   renderer.onAllActsComplete = () => {
     initSandbox(store);
+    progressFill.style.width = '100%';
     $('#completion-section').classList.remove('hidden');
     $('#sandbox-section').scrollIntoView({ behavior: 'smooth' });
   };
