@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Newton's Journey — Rediscover the Laws of Motion</title>
+  <meta name="description" content="An interactive learning experience where you walk in Newton's footsteps and rediscover the laws of motion through observation, experimentation, and play." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/src/css/styles.css" />
+  <link rel="stylesheet" href="/src/css/narrative.css" />
+  <link rel="stylesheet" href="/src/css/physics.css" />
+  <link rel="stylesheet" href="/src/css/infographic.css" />
+  <link rel="stylesheet" href="/src/css/challenge.css" />
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="loading-screen">
+    <div class="loading-content">
+      <h1 class="loading-title">Newton's Journey</h1>
+      <p class="loading-subtitle">Preparing your voyage of discovery...</p>
+      <div class="loading-spinner"></div>
+    </div>
+  </div>
+
+  <!-- Main Application -->
+  <main id="app" class="app hidden">
+
+    <!-- Hero / Title -->
+    <header id="hero" class="hero-section">
+      <div class="hero-content">
+        <p class="hero-eyebrow">An Interactive Discovery</p>
+        <h1 class="hero-title">Newton's <span class="text-accent">Journey</span></h1>
+        <p class="hero-description">
+          Step into the mind of Isaac Newton. Observe the world around you, 
+          run experiments, and rediscover the laws that govern all motion.
+        </p>
+        <button id="btn-begin" class="btn btn-primary btn-glow">Begin the Journey</button>
+      </div>
+    </header>
+
+    <!-- Acts Container — dynamically populated -->
+    <div id="acts-container"></div>
+
+    <!-- Sandbox — unlocked after all acts -->
+    <section id="sandbox-section" class="section sandbox-section hidden">
+      <div class="section-inner">
+        <h2 class="section-title">Newton's <span class="text-accent">Sandbox</span></h2>
+        <p class="section-subtitle">All three laws at your fingertips. Place objects, apply forces, and explore.</p>
+        <div id="sandbox-canvas-container" class="canvas-container"></div>
+        <div id="sandbox-controls" class="sandbox-controls"></div>
+      </div>
+    </section>
+
+    <!-- Completion -->
+    <section id="completion-section" class="section completion-section hidden">
+      <div class="section-inner completion-content">
+        <h2 class="section-title">Journey <span class="text-accent">Complete</span></h2>
+        <p class="completion-text">
+          You've walked in Newton's footsteps and rediscovered the three laws of motion.
+          These laws explain everything from a matatu braking to rockets launching into space.
+        </p>
+        <button id="btn-restart" class="btn btn-primary">Start Over</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

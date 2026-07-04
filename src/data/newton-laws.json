@@ -1,0 +1,301 @@
+{
+  "meta": {
+    "concept": "Newton's Laws of Motion",
+    "title": "Newton's Journey",
+    "subtitle": "Rediscover the laws that govern all motion.",
+    "targetAge": 15,
+    "locale": "ke",
+    "schemaVersion": 1
+  },
+  "acts": [
+    {
+      "id": "act-1-inertia",
+      "title": "The Stubborn Cart",
+      "lawName": "Newton's First Law — Inertia",
+      "narrative": {
+        "segments": [
+          {
+            "type": "notebook",
+            "text": "3rd of March. I sat by the road today and watched an ox-cart. When the ox pulled, the cart rolled. When the ox stopped, the cart slowed... and after a short while, it rested. Everyone says this is obvious: things stop because that is their nature. But I am not so sure."
+          },
+          {
+            "type": "observation",
+            "text": "Later I slid a smooth stone across the frozen pond behind the farm. It travelled far — much farther than on the grass. On the ice it seemed almost unwilling to stop.",
+            "annotation": "Same push. Different surface. Very different result."
+          },
+          {
+            "type": "question",
+            "prompt": "If I could find a surface with no friction at all — perfectly smooth — what would happen to the stone after I push it once?",
+            "options": [
+              { "text": "It slows down and stops, like everything else.", "correct": false, "feedback": "That is what grass taught us. But watch what smoother surfaces are hinting at..." },
+              { "text": "It keeps moving forever, in a straight line.", "correct": true, "feedback": "That is the daring guess. Let us test it." },
+              { "text": "It speeds up on its own.", "correct": false, "feedback": "Nothing is pushing it faster — so no." }
+            ]
+          },
+          {
+            "type": "notebook",
+            "text": "So perhaps stopping is NOT the nature of things. Perhaps the grass, the road, the air — these are what stop the cart. Remove them, and motion would simply... continue. Let me build surfaces of different smoothness and see."
+          }
+        ]
+      },
+      "experiment": {
+        "kind": "friction-slide",
+        "description": "Give the block one push, then watch how far it travels on surfaces of different friction. Lower the friction toward zero and see what happens.",
+        "gravityY": 0,
+        "bodies": [
+          { "id": "block", "shape": "rectangle", "width": 56, "height": 40, "x": 120, "y": 300, "color": "#f5a623", "label": "Stone", "mass": 5 }
+        ],
+        "surfaces": [
+          { "friction": 0.5, "label": "Rough road" },
+          { "friction": 0.08, "label": "Ice" },
+          { "friction": 0.0, "label": "Frictionless (ideal)" }
+        ],
+        "sliders": [
+          { "id": "friction", "label": "Surface friction", "min": 0, "max": 0.6, "step": 0.02, "default": 0.3, "target": "friction" },
+          { "id": "push", "label": "Push force", "min": 0.005, "max": 0.05, "step": 0.005, "default": 0.03, "target": "impulse" }
+        ],
+        "annotations": [
+          { "trigger": "friction-zero", "text": "With no friction, the block never stops. Motion continues on its own — this is inertia.", "position": "above-block" }
+        ]
+      },
+      "discovery": {
+        "statement": "An object at rest stays at rest, and an object in motion stays in motion at constant velocity, unless acted upon by a net external force.",
+        "formula": null,
+        "realWorldExample": "Ride in a matatu that brakes hard. Your body lurches forward — the matatu stopped, but YOU kept moving. Your body was obeying Newton's First Law. That is why we wear seatbelts.",
+        "keyTerms": [
+          { "term": "Inertia", "definition": "The tendency of an object to resist changes to its motion." },
+          { "term": "Net force", "definition": "The sum of all forces acting on an object. If it is zero, motion does not change." },
+          { "term": "Friction", "definition": "A force from surfaces that opposes motion — the real reason carts stop." }
+        ]
+      },
+      "diagram": {
+        "type": "mermaid",
+        "title": "Why does the cart stop?",
+        "code": "graph LR\n  P[Push force] -->|starts| M((Cart in motion))\n  F[Friction] -->|opposes| M\n  M -->|Net force = 0| C[Constant velocity: keeps going]\n  M -->|Friction wins| S[Slows and stops]"
+      },
+      "infographic": {
+        "headline": "The First Law: Inertia",
+        "tagline": "Things keep doing what they're doing.",
+        "keyStat": { "value": "F_net = 0", "caption": "No net force → no change in motion" },
+        "points": [
+          "At rest? Stays at rest.",
+          "Moving? Keeps moving in a straight line at steady speed.",
+          "Only a net force can change this."
+        ],
+        "example": "Matatu brakes, you lurch forward — inertia."
+      },
+      "challenge": {
+        "title": "Apple Delivery on Ice",
+        "description": "Newton must slide a crate of apples across a frozen pond so it comes to rest on the target. There is almost no friction — choose your push carefully. Too hard and it overshoots!",
+        "type": "reach-x",
+        "kind": "friction-slide",
+        "gravityY": 0,
+        "setup": { "friction": 0.02, "startX": 100, "targetX": 620, "tolerance": 34, "bodyMass": 5 },
+        "control": { "id": "push", "label": "Push force", "min": 0.005, "max": 0.06, "step": 0.001, "default": 0.02, "target": "impulse" },
+        "maxAttempts": 6,
+        "successText": "Perfect delivery! With low friction, the right push carries the crate exactly to the target.",
+        "failText": "Not quite — adjust your push and try again."
+      }
+    },
+    {
+      "id": "act-2-fma",
+      "title": "The Cannonball Problem",
+      "lawName": "Newton's Second Law — F = ma",
+      "narrative": {
+        "segments": [
+          {
+            "type": "notebook",
+            "text": "17th of June. The garrison asked me a practical question: with the same charge of gunpowder, why does a heavy cannonball fly differently from a light one? To answer, I must understand exactly how force, mass and motion are tied together."
+          },
+          {
+            "type": "observation",
+            "text": "I will not guess a formula. I will build it, one relationship at a time — first how force affects motion, then how mass does, and only then combine them.",
+            "annotation": "Rediscovery, not recitation."
+          },
+          {
+            "type": "question",
+            "prompt": "Before any experiment: if I push the SAME cart twice as hard, what happens to how quickly it speeds up (its acceleration)?",
+            "options": [
+              { "text": "It also doubles.", "correct": true, "feedback": "Let's confirm it — hold the mass fixed and vary the force." },
+              { "text": "It stays the same.", "correct": false, "feedback": "A harder push surely does more — test it and see." },
+              { "text": "It halves.", "correct": false, "feedback": "More push giving less acceleration? Let's check." }
+            ]
+          }
+        ]
+      },
+      "experiment": {
+        "kind": "force-accel",
+        "description": "Build F = ma in three steps. First hold mass fixed and vary force. Then hold force fixed and vary mass. Then combine.",
+        "gravityY": 0,
+        "bodies": [
+          { "id": "cart", "shape": "rectangle", "width": 60, "height": 44, "x": 100, "y": 300, "color": "#58a6ff", "label": "Cart", "mass": 2 }
+        ],
+        "sliders": [
+          { "id": "force", "label": "Applied force", "min": 0.005, "max": 0.05, "step": 0.005, "default": 0.02, "target": "force" },
+          { "id": "mass", "label": "Cart mass", "min": 1, "max": 8, "step": 1, "default": 2, "target": "mass" }
+        ],
+        "proportionality": [
+          {
+            "id": "f-prop-a",
+            "title": "Step 1 — Force vs Acceleration",
+            "hold": "mass",
+            "vary": "force",
+            "insight": "Hold the mass fixed. Double the force → the acceleration doubles. Force and acceleration are proportional:  a ∝ F."
+          },
+          {
+            "id": "m-prop-a",
+            "title": "Step 2 — Mass vs Acceleration",
+            "hold": "force",
+            "vary": "mass",
+            "insight": "Now hold the force fixed. Double the mass → the acceleration halves. Mass resists acceleration:  a ∝ 1/m."
+          },
+          {
+            "id": "combine",
+            "title": "Step 3 — Put them together",
+            "hold": "none",
+            "vary": "both",
+            "insight": "If a ∝ F and a ∝ 1/m, then a = F/m. Rearranged, this is  F = m × a. You derived it from your own data."
+          }
+        ],
+        "annotations": [
+          { "trigger": "always", "text": "Watch the acceleration read-out change as you move each slider.", "position": "above-block" }
+        ]
+      },
+      "discovery": {
+        "statement": "The acceleration of an object is proportional to the net force on it and inversely proportional to its mass: F = m × a.",
+        "formula": "F = m \\times a",
+        "realWorldExample": "Pushing an empty matatu is easy — it speeds up fast. Push it full of passengers with the same effort and it barely moves. Same force, more mass, less acceleration.",
+        "keyTerms": [
+          { "term": "Force (F)", "definition": "A push or pull, measured in newtons (N)." },
+          { "term": "Mass (m)", "definition": "How much matter an object has — its resistance to acceleration, in kilograms." },
+          { "term": "Acceleration (a)", "definition": "How quickly velocity changes, in metres per second squared." }
+        ]
+      },
+      "diagram": {
+        "type": "mermaid",
+        "title": "Building F = ma",
+        "code": "graph TD\n  A[Hold mass, vary force] -->|observe| B[a doubles when F doubles<br/>a ∝ F]\n  C[Hold force, vary mass] -->|observe| D[a halves when m doubles<br/>a ∝ 1/m]\n  B --> E{Combine}\n  D --> E\n  E -->|therefore| G[a = F / m  →  F = m·a]"
+      },
+      "infographic": {
+        "headline": "The Second Law: F = ma",
+        "tagline": "Force sets the pace; mass sets the resistance.",
+        "keyStat": { "value": "F = m·a", "caption": "More force → more acceleration. More mass → less." },
+        "points": [
+          "Double the force → double the acceleration (a ∝ F).",
+          "Double the mass → half the acceleration (a ∝ 1/m).",
+          "Combine both and F = m·a falls out."
+        ],
+        "example": "Empty matatu leaps forward; full one crawls — same push."
+      },
+      "challenge": {
+        "title": "Hit the Castle Moat",
+        "description": "Fire the cannonball into the moat. You control the launch force and the ball's mass. Remember: F = ma — a heavier ball needs more force for the same acceleration.",
+        "type": "reach-x",
+        "kind": "force-accel",
+        "gravityY": 0,
+        "setup": { "startX": 90, "targetX": 640, "tolerance": 36, "friction": 0.01 },
+        "controls": [
+          { "id": "force", "label": "Launch force", "min": 0.01, "max": 0.08, "step": 0.002, "default": 0.03, "target": "force" },
+          { "id": "mass", "label": "Cannonball mass", "min": 1, "max": 6, "step": 1, "default": 2, "target": "mass" }
+        ],
+        "maxAttempts": 6,
+        "successText": "Direct hit! You balanced force and mass exactly — that's F = ma in action.",
+        "failText": "Missed the moat. Adjust force or mass and fire again."
+      }
+    },
+    {
+      "id": "act-3-action-reaction",
+      "title": "The Rowing Puzzle",
+      "lawName": "Newton's Third Law — Action & Reaction",
+      "narrative": {
+        "segments": [
+          {
+            "type": "notebook",
+            "text": "9th of August. I sat in a small boat on the lake and pushed against the wooden dock. To my surprise, the boat slid backward — even though the dock did not move. I pushed the dock, yet I was the one sent away."
+          },
+          {
+            "type": "observation",
+            "text": "Then I pushed off a second, heavier boat. Both boats moved apart — but mine, the lighter one, moved much faster. The push was one thing, yet it produced two motions.",
+            "annotation": "One push. Two objects move. Always opposite directions."
+          },
+          {
+            "type": "question",
+            "prompt": "When I push the heavy boat away, how does the force IT feels compare to the force MY boat feels?",
+            "options": [
+              { "text": "My boat pushes it harder than it pushes back.", "correct": false, "feedback": "Then why do I move at all? Watch the two forces carefully." },
+              { "text": "The forces are equal, but opposite in direction.", "correct": true, "feedback": "Yes — equal and opposite. The different speeds come from different masses." },
+              { "text": "Only my boat feels a force.", "correct": false, "feedback": "But the other boat moves too — so it must feel a force as well." }
+            ]
+          }
+        ]
+      },
+      "experiment": {
+        "kind": "action-reaction",
+        "description": "Push two objects apart. Watch that the forces are always equal and opposite — but the lighter one accelerates more (because F = ma from Act 2!).",
+        "gravityY": 0,
+        "bodies": [
+          { "id": "boatA", "shape": "rectangle", "width": 54, "height": 40, "x": 330, "y": 300, "color": "#3ecfb4", "label": "Your boat", "mass": 2 },
+          { "id": "boatB", "shape": "rectangle", "width": 54, "height": 40, "x": 470, "y": 300, "color": "#f5a623", "label": "Other boat", "mass": 5 }
+        ],
+        "sliders": [
+          { "id": "massB", "label": "Other boat's mass", "min": 1, "max": 10, "step": 1, "default": 5, "target": "massB" },
+          { "id": "push", "label": "Push strength", "min": 0.01, "max": 0.06, "step": 0.005, "default": 0.03, "target": "impulse" }
+        ],
+        "annotations": [
+          { "trigger": "always", "text": "Equal force, opposite direction. Lighter boat = more acceleration.", "position": "above-block" }
+        ]
+      },
+      "discovery": {
+        "statement": "For every action there is an equal and opposite reaction. Forces always come in pairs, acting on two different objects.",
+        "formula": "F_{A \\to B} = -F_{B \\to A}",
+        "realWorldExample": "Jump off a small canoe onto the shore — the canoe shoots backward. A rocket works the same way: it throws gas down, the gas pushes the rocket up.",
+        "keyTerms": [
+          { "term": "Action–reaction pair", "definition": "Two equal, opposite forces acting on two different bodies." },
+          { "term": "Momentum", "definition": "Mass in motion; conserved when objects push apart." }
+        ]
+      },
+      "diagram": {
+        "type": "mermaid",
+        "title": "Forces come in pairs",
+        "code": "graph LR\n  A[Your boat] -->|pushes right| B[Other boat]\n  B -->|pushes back left, equal size| A\n  A -->|small mass| C[large acceleration]\n  B -->|large mass| D[small acceleration]"
+      },
+      "infographic": {
+        "headline": "The Third Law: Action & Reaction",
+        "tagline": "You can't push without being pushed.",
+        "keyStat": { "value": "F₁ = −F₂", "caption": "Equal magnitude, opposite direction, two bodies" },
+        "points": [
+          "Forces always occur in pairs.",
+          "The pair acts on two different objects.",
+          "Equal force + different mass → different acceleration."
+        ],
+        "example": "Rocket throws gas down; gas pushes rocket up."
+      },
+      "challenge": {
+        "title": "Cross the Lake",
+        "description": "Newton's boat has no oars — only a pile of stones. Throw stones off the back to propel the boat forward (action–reaction!). Reach the far shore. Heavier throws give a bigger push.",
+        "type": "reach-x",
+        "kind": "action-reaction",
+        "gravityY": 0,
+        "setup": { "startX": 120, "targetX": 640, "tolerance": 40, "boatMass": 4 },
+        "control": { "id": "throw", "label": "Stone throw strength", "min": 0.01, "max": 0.05, "step": 0.005, "default": 0.02, "target": "impulse" },
+        "maxAttempts": 8,
+        "successText": "You crossed the lake with nothing but Newton's Third Law. Every stone thrown back pushed you forward.",
+        "failText": "Not across yet — try a different throw strength."
+      }
+    }
+  ],
+  "sandbox": {
+    "title": "Newton's Sandbox",
+    "description": "All three laws at once. Drop objects, push them, change friction and mass, and watch. Hover an object to see which law is at play.",
+    "gravityY": 0,
+    "availableBodies": [
+      { "id": "box", "shape": "rectangle", "width": 50, "height": 50, "color": "#f5a623", "label": "Box", "mass": 3 },
+      { "id": "ball", "shape": "circle", "radius": 26, "color": "#58a6ff", "label": "Ball", "mass": 2 }
+    ],
+    "sliders": [
+      { "id": "friction", "label": "World friction", "min": 0, "max": 0.6, "step": 0.02, "default": 0.1, "target": "friction" },
+      { "id": "push", "label": "Push force", "min": 0.01, "max": 0.08, "step": 0.005, "default": 0.03, "target": "impulse" }
+    ],
+    "annotations": true
+  }
+}

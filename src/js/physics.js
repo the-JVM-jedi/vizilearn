@@ -1,0 +1,343 @@
+// ============================================================
+// PHYSICS — Matter.js wrapper (the ONE scene class for every
+// act, challenge, and the sandbox). DRY + orthogonal: it knows
+// nothing about lessons or the DOM beyond its own canvas.
+// All mechanics come from physics-core; this file is the engine
+// glue (excluded from unit coverage, verified in-browser).
+// ============================================================
+
+import Matter from 'matter-js';
+import { CONFIG } from './config.js';
+import {
+  accelerationFromForce,
+  impulseToVelocity,
+  annotationPosition,
+  vectorMagnitude,
+} from './physics-core.js';
+
+const { Engine, Render, Runner, Bodies, Body, World, Events, Composite } = Matter;
+
+export class PhysicsScene {
+  /**
+   * @param {HTMLElement} container  element to mount the canvas into
+   * @param {object} [opts]
+   * @param {number} [opts.gravityY]  world gravity (0 = top-down table)
+   */
+  constructor(container, opts = {}) {
+    this.container = container;
+    this.width = CONFIG.physics.canvasWidth;
+    this.height = CONFIG.physics.canvasHeight;
+
+    this.bodies = new Map(); // id -> Matter.Body
+    this.meta = new Map(); // id -> body config (label, color, mass, shape)
+    this.forces = new Map(); // id -> {x,y} constant force applied each tick
+    this.annotations = []; // [{bodyId, text}]
+    this.target = null; // {x, tolerance, label}
+    this._tickCb = null;
+    this._lastConfig = null;
+
+    this.engine = Engine.create();
+    this.engine.gravity.y = opts.gravityY ?? CONFIG.physics.gravityY;
+    this.engine.gravity.x = 0;
+
+    this.render = Render.create({
+      element: container,
+      engine: this.engine,
+      options: {
+        width: this.width,
+        height: this.height,
+        background: CONFIG.colors.bgPrimary,
+        wireframes: false,
+      },
+    });
+
+    this.runner = Runner.create();
+    this._addBounds();
+    this._wireEvents();
+  }
+
+  // --- world setup ----------------------------------------------------
+
+  _addBounds() {
+    const t = 60; // thick, mostly off-screen walls to contain bodies
+    const opts = { isStatic: true, render: { fillStyle: 'transparent' } };
+    this._bounds = [
+      Bodies.rectangle(this.width / 2, -t / 2, this.width, t, opts), // top
+      Bodies.rectangle(this.width / 2, this.height + t / 2, this.width, t, opts), // bottom
+      Bodies.rectangle(-t / 2, this.height / 2, t, this.height, opts), // left
+      Bodies.rectangle(this.width + t / 2, this.height / 2, t, this.height, opts), // right
+    ];
+    World.add(this.engine.world, this._bounds);
+  }
+
+  /** Build bodies declaratively from a lesson experiment/challenge config. */
+  loadBodies(bodyConfigs) {
+    this.clearBodies();
+    this._lastConfig = JSON.parse(JSON.stringify(bodyConfigs));
+    bodyConfigs.forEach((cfg) => this._createBody(cfg));
+    return this;
+  }
+
+  _createBody(cfg) {
+    const render = { fillStyle: cfg.color || CONFIG.colors.accentGold };
+    let body;
+    if (cfg.shape === 'circle') {
+      body = Bodies.circle(cfg.x, cfg.y, cfg.radius, { render, frictionAir: 0.02 });
+    } else {
+      body = Bodies.rectangle(cfg.x, cfg.y, cfg.width, cfg.height, {
+        render,
+        frictionAir: 0.02,
+        chamfer: { radius: 6 },
+      });
+    }
+    Body.setMass(body, cfg.mass || 1);
+    this.bodies.set(cfg.id, body);
+    this.meta.set(cfg.id, { ...cfg });
+    World.add(this.engine.world, body);
+    return body;
+  }
+
+  clearBodies() {
+    this.bodies.forEach((b) => World.remove(this.engine.world, b));
+    this.bodies.clear();
+    this.meta.clear();
+    this.forces.clear();
+  }
+
+  // --- parameter setters (bound to sliders by the renderer) -----------
+
+  /** Air resistance models "surface friction" in these top-down scenes. */
+  setAirFriction(value, bodyId = null) {
+    this._forEachTarget(bodyId, (b) => {
+      b.frictionAir = value;
+    });
+  }
+
+  setMass(value, bodyId) {
+    const b = this.bodies.get(bodyId);
+    if (b) Body.setMass(b, value);
+    const m = this.meta.get(bodyId);
+    if (m) m.mass = value;
+  }
+
+  /** One-off push: convert impulse to a velocity via Δv = J/m. */
+  applyImpulse(bodyId, impulseX) {
+    const b = this.bodies.get(bodyId);
+    if (!b) return;
+    const dv = impulseToVelocity(impulseX * 1000, b.mass);
+    Body.setVelocity(b, { x: dv, y: b.velocity.y });
+  }
+
+  /** Continuous force (used for the F=ma acceleration demo). */
+  setConstantForce(bodyId, fx) {
+    this.forces.set(bodyId, { x: fx, y: 0 });
+  }
+
+  clearForces() {
+    this.forces.clear();
+  }
+
+  setTarget(target) {
+    this.target = target;
+  }
+
+  setAnnotations(annotations) {
+    this.annotations = annotations || [];
+  }
+
+  _forEachTarget(bodyId, fn) {
+    if (bodyId) {
+      const b = this.bodies.get(bodyId);
+      if (b) fn(b);
+    } else {
+      this.bodies.forEach(fn);
+    }
+  }
+
+  // --- queries --------------------------------------------------------
+
+  getX(bodyId) {
+    const b = this.bodies.get(bodyId);
+    return b ? b.position.x : null;
+  }
+
+  getSpeed(bodyId) {
+    const b = this.bodies.get(bodyId);
+    return b ? vectorMagnitude(b.velocity.x, b.velocity.y) : 0;
+  }
+
+  /** True once every body is essentially at rest. */
+  isAtRest(threshold = 0.05) {
+    for (const b of this.bodies.values()) {
+      if (vectorMagnitude(b.velocity.x, b.velocity.y) > threshold) return false;
+    }
+    return true;
+  }
+
+  // --- lifecycle ------------------------------------------------------
+
+  onTick(cb) {
+    this._tickCb = cb;
+  }
+
+  _wireEvents() {
+    Events.on(this.engine, 'beforeUpdate', () => {
+      this.forces.forEach((f, id) => {
+        const b = this.bodies.get(id);
+        if (b) Body.applyForce(b, b.position, { x: f.x, y: f.y });
+      });
+    });
+
+    Events.on(this.render, 'afterRender', () => this._drawOverlay());
+
+    Events.on(this.engine, 'afterUpdate', () => {
+      if (!this._tickCb) return;
+      const readouts = [];
+      this.bodies.forEach((b, id) => {
+        const f = this.forces.get(id);
+        readouts.push({
+          id,
+          x: b.position.x,
+          speed: vectorMagnitude(b.velocity.x, b.velocity.y),
+          acceleration: f ? accelerationFromForce(vectorMagnitude(f.x, f.y), b.mass) : 0,
+        });
+      });
+      this._tickCb(readouts);
+    });
+  }
+
+  run() {
+    Render.run(this.render);
+    Runner.run(this.runner, this.engine);
+    return this;
+  }
+
+  stop() {
+    Render.stop(this.render);
+    Runner.stop(this.runner);
+    return this;
+  }
+
+  reset() {
+    if (this._lastConfig) this.loadBodies(this._lastConfig);
+    return this;
+  }
+
+  destroy() {
+    this.stop();
+    World.clear(this.engine.world, false);
+    Engine.clear(this.engine);
+    Composite.clear(this.engine.world, false);
+    if (this.render.canvas && this.render.canvas.parentNode) {
+      this.render.canvas.parentNode.removeChild(this.render.canvas);
+    }
+    this.render.textures = {};
+  }
+
+  // --- overlay drawing (arrows, labels, target, annotations) ----------
+
+  _drawOverlay() {
+    const ctx = this.render.context;
+
+    if (this.target) this._drawTarget(ctx);
+
+    this.bodies.forEach((b, id) => {
+      const meta = this.meta.get(id) || {};
+      this._drawVelocityArrow(ctx, b);
+      this._drawLabel(ctx, b, meta.label);
+    });
+
+    this.annotations.forEach((a) => {
+      const b = this.bodies.get(a.bodyId);
+      const meta = this.meta.get(a.bodyId);
+      if (b && meta) {
+        const pos = annotationPosition(
+          { x: b.position.x, y: b.position.y, ...meta },
+          'above-block'
+        );
+        this._drawAnnotation(ctx, pos, a.text);
+      }
+    });
+  }
+
+  _drawTarget(ctx) {
+    const { x, tolerance, label } = this.target;
+    ctx.save();
+    ctx.strokeStyle = CONFIG.colors.accentGold;
+    ctx.setLineDash([6, 6]);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, 40);
+    ctx.lineTo(x, this.height - 20);
+    ctx.stroke();
+    ctx.globalAlpha = 0.12;
+    ctx.fillStyle = CONFIG.colors.accentGold;
+    ctx.fillRect(x - tolerance, 40, tolerance * 2, this.height - 60);
+    ctx.globalAlpha = 1;
+    ctx.setLineDash([]);
+    ctx.fillStyle = CONFIG.colors.accentGold;
+    ctx.font = '13px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(label || 'Target', x, 30);
+    ctx.restore();
+  }
+
+  _drawVelocityArrow(ctx, b) {
+    const scale = CONFIG.physics.velocityArrowScale;
+    const vx = b.velocity.x * scale;
+    const vy = b.velocity.y * scale;
+    if (vectorMagnitude(vx, vy) < 3) return;
+    this._arrow(ctx, b.position.x, b.position.y, b.position.x + vx, b.position.y + vy, CONFIG.colors.accentBlue);
+  }
+
+  _arrow(ctx, x1, y1, x2, y2, color) {
+    const head = 8;
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+    ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  _drawLabel(ctx, b, label) {
+    if (!label) return;
+    ctx.save();
+    ctx.fillStyle = CONFIG.colors.textPrimary;
+    ctx.font = '600 12px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, b.position.x, b.position.y + 4);
+    ctx.restore();
+  }
+
+  _drawAnnotation(ctx, pos, text) {
+    ctx.save();
+    ctx.font = '13px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    const w = ctx.measureText(text).width + 20;
+    ctx.fillStyle = 'rgba(26,26,54,0.92)';
+    ctx.strokeStyle = CONFIG.colors.accentGold;
+    ctx.lineWidth = 1;
+    const bx = pos.x - w / 2;
+    const by = pos.y - 24;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, w, 24, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = CONFIG.colors.textPrimary;
+    ctx.fillText(text, pos.x, by + 16);
+    ctx.restore();
+  }
+}
+
+export default PhysicsScene;

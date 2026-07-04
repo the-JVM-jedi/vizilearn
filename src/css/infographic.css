@@ -1,0 +1,189 @@
+/* ============================================================
+   DISCOVERY & INFOGRAPHIC — the reveal, key terms, visual cards.
+   Matches classes emitted by renderer._buildDiscovery / Infographic.
+   ============================================================ */
+
+.discovery-block {
+  animation: slideUp var(--duration-slow) var(--ease-out) both;
+}
+
+.discovery-statement {
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-primary);
+  border-left: 4px solid var(--accent-gold);
+  padding: var(--space-4) var(--space-6);
+  margin: var(--space-4) 0 var(--space-6);
+  background: var(--accent-gold-dim);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+.discovery-formula {
+  font-family: var(--font-mono);
+  font-size: var(--text-3xl);
+  color: var(--accent-gold);
+  text-align: center;
+  padding: var(--space-6);
+  margin-bottom: var(--space-6);
+  background: var(--bg-surface);
+  border-radius: var(--radius-md);
+  letter-spacing: 0.05em;
+}
+
+.real-world {
+  background: var(--accent-blue-dim);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  margin-bottom: var(--space-8);
+}
+
+.real-world-label {
+  display: inline-block;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-blue);
+  margin-bottom: var(--space-2);
+}
+
+.real-world p {
+  color: var(--text-primary);
+  line-height: 1.7;
+}
+
+/* --- Key terms grid --- */
+.key-terms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+}
+
+.term-card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.term-name {
+  font-weight: 700;
+  color: var(--accent-gold);
+}
+
+.term-def {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* --- Infographic summary card (AI visual #2) --- */
+.infographic {
+  background: linear-gradient(135deg, var(--bg-surface), var(--bg-secondary));
+  border: 1px solid var(--accent-gold-dim);
+  border-radius: var(--radius-lg);
+  padding: var(--space-8);
+  margin-bottom: var(--space-8);
+}
+
+.info-headline {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  color: var(--accent-gold);
+}
+
+.info-tagline {
+  color: var(--text-secondary);
+  margin-bottom: var(--space-6);
+  font-style: italic;
+}
+
+.info-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: var(--space-6);
+  margin-bottom: var(--space-6);
+  background: var(--bg-primary);
+  border-radius: var(--radius-md);
+}
+
+.info-stat-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-4xl);
+  color: var(--accent-teal);
+  font-weight: 700;
+}
+
+.info-stat-caption {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  margin-top: var(--space-2);
+}
+
+.info-points {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.info-points li {
+  padding-left: var(--space-6);
+  position: relative;
+  color: var(--text-primary);
+}
+
+.info-points li::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  color: var(--accent-gold);
+  font-weight: 700;
+}
+
+.info-example {
+  padding: var(--space-4);
+  background: var(--bg-primary);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+/* --- Mermaid diagram (AI visual #1) --- */
+.diagram-block {
+  margin-bottom: var(--space-8);
+  text-align: center;
+}
+
+.diagram-title {
+  font-size: var(--text-lg);
+  color: var(--accent-blue);
+  margin-bottom: var(--space-4);
+}
+
+.diagram-target {
+  background: var(--bg-surface);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  overflow-x: auto;
+}
+
+.diagram-target svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.diagram-error {
+  color: var(--accent-red);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  text-align: left;
+  white-space: pre-wrap;
+}

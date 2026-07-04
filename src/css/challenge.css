@@ -1,0 +1,77 @@
+/* ============================================================
+   CHALLENGE & SANDBOX — mini-game UI, feedback, controls.
+   Matches classes emitted by challenges.js + renderer/app sandbox.
+   ============================================================ */
+
+.challenge-ui {
+  margin-top: var(--space-4);
+}
+
+.challenge-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.challenge-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.challenge-status {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-family: var(--font-mono);
+}
+
+.challenge-feedback {
+  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  animation: slideUp var(--duration-normal) var(--ease-out) both;
+}
+
+.challenge-feedback.is-win {
+  background: rgba(105, 219, 124, 0.15);
+  border: 1px solid var(--accent-green);
+  color: var(--accent-green);
+}
+
+.challenge-feedback.is-lose {
+  background: rgba(255, 107, 107, 0.12);
+  border: 1px solid var(--accent-red);
+  color: var(--accent-red);
+}
+
+.challenge-feedback.is-try {
+  background: var(--accent-gold-dim);
+  border: 1px solid var(--accent-gold);
+  color: var(--accent-gold);
+}
+
+.continue-btn {
+  margin-top: var(--space-6);
+  align-self: flex-start;
+}
+
+.skip-btn {
+  margin-top: var(--space-4);
+  margin-left: var(--space-3);
+  font-size: var(--text-sm);
+  opacity: 0.6;
+}
+
+.skip-btn:hover {
+  opacity: 1;
+}
+
+/* --- Sandbox --- */
+.sandbox-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  align-items: flex-end;
+  justify-content: center;
+  margin-top: var(--space-6);
+}

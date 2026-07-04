@@ -1,0 +1,160 @@
+/* ============================================================
+   PHYSICS — experiment canvas, sliders, controls, readouts.
+   Matches classes emitted by renderer._buildExperiment.
+   ============================================================ */
+
+.experiment-block,
+.challenge-block {
+  background: var(--bg-secondary);
+  border: var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-8);
+  margin-bottom: var(--space-8);
+}
+
+.block-heading {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  margin-bottom: var(--space-2);
+}
+
+.block-desc {
+  color: var(--text-secondary);
+  margin-bottom: var(--space-6);
+  line-height: 1.6;
+}
+
+.canvas-container {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto var(--space-6);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  line-height: 0;
+}
+
+.canvas-container canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* --- Controls & sliders --- */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  align-items: flex-end;
+  margin-bottom: var(--space-4);
+}
+
+.slider-control {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 200px;
+  flex: 1;
+}
+
+.slider-control label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-secondary);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.slider-value {
+  font-family: var(--font-mono);
+  color: var(--accent-gold);
+  font-weight: 600;
+}
+
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bg-surface-hover);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent-gold);
+  box-shadow: var(--shadow-glow-gold);
+}
+
+input[type='range']::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent-gold);
+}
+
+.action-group {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-end;
+}
+
+/* --- Live readout --- */
+.readout {
+  display: flex;
+  gap: var(--space-6);
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-surface);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+}
+
+.readout-item {
+  color: var(--accent-teal);
+  font-size: var(--text-sm);
+}
+
+/* --- Proportionality build-up (Euler / 3B1B) --- */
+.proportionality {
+  margin-top: var(--space-8);
+}
+
+.prop-heading {
+  font-size: var(--text-lg);
+  color: var(--accent-blue);
+  margin-bottom: var(--space-4);
+}
+
+.prop-card {
+  background: var(--bg-surface);
+  border-left: 3px solid var(--accent-blue);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4) var(--space-6);
+  margin-bottom: var(--space-3);
+}
+
+.prop-title {
+  font-weight: 600;
+  color: var(--accent-gold);
+  margin-bottom: var(--space-1);
+}
+
+.prop-insight {
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.reveal-btn {
+  margin-top: var(--space-6);
+}
