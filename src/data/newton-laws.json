@@ -5,7 +5,8 @@
     "subtitle": "Rediscover the laws that govern all motion.",
     "targetAge": 15,
     "locale": "ke",
-    "schemaVersion": 1
+    "schemaVersion": 1,
+    "presentation": "notebook"
   },
   "acts": [
     {

@@ -380,6 +380,32 @@ body {
   box-shadow: var(--shadow-glow-blue);
 }
 
+/* --- Presentation toggle (floating, left of the sound toggle) --- */
+.presentation-toggle {
+  position: fixed;
+  top: var(--space-6);
+  right: calc(var(--space-6) + 44px + var(--space-3));
+  z-index: 900;
+  height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: 22px;
+  border: var(--border-subtle);
+  background: var(--bg-glass);
+  backdrop-filter: blur(8px);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.presentation-toggle:hover {
+  transform: scale(1.05);
+  box-shadow: var(--shadow-glow-gold);
+}
+
 /* --- Keyframes --- */
 @keyframes fadeIn {
   from { opacity: 0; }

@@ -60,6 +60,41 @@ function createProgressBar() {
   return fill;
 }
 
+const PRESENTATIONS = ['notebook', 'blueprint'];
+
+/**
+ * Swap the active presentation skin. This is a pure CSS class toggle — no
+ * re-render — so switching mid-lesson never loses the learner's progress
+ * (answered questions, act position, challenge attempts all survive).
+ */
+function applyPresentation(name) {
+  PRESENTATIONS.forEach((p) => document.body.classList.remove(`presentation-${p}`));
+  document.body.classList.add(`presentation-${name}`);
+}
+
+/**
+ * A floating button that lets the learner switch, on their own accord,
+ * between the two presentations of the identical lesson data. The lesson
+ * JSON's meta.presentation sets which one opens first — the "director's"
+ * default choice — but the learner is always free to switch it themselves.
+ */
+function createPresentationToggle(initial) {
+  const labels = { notebook: '📓 Notebook', blueprint: '📐 Blueprint' };
+  let current = initial;
+  const button = document.createElement('button');
+  button.className = 'presentation-toggle';
+  button.setAttribute('aria-label', 'Switch presentation style');
+  button.textContent = labels[current];
+  button.addEventListener('click', () => {
+    current = current === 'notebook' ? 'blueprint' : 'notebook';
+    applyPresentation(current);
+    button.textContent = labels[current];
+    sound.click();
+  });
+  document.body.appendChild(button);
+  return button;
+}
+
 /** A floating button that lets the learner mute/unmute the sound effects. */
 function createSoundToggle() {
   const button = document.createElement('button');
@@ -147,6 +182,11 @@ export async function init() {
 
   createSoundToggle();
   const progressFill = createProgressBar();
+  const initialPresentation = PRESENTATIONS.includes(store.meta.presentation)
+    ? store.meta.presentation
+    : 'notebook';
+  applyPresentation(initialPresentation);
+  createPresentationToggle(initialPresentation);
 
   const renderer = new LessonRenderer(store, $('#acts-container'), deps);
   // Progress spans the acts plus a final step for the sandbox/finish.
