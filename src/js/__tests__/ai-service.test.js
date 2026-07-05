@@ -65,7 +65,9 @@ describe('buildRequest', () => {
       endpoint: 'https://x/models/{model}:generateContent',
     });
     expect(url).toBe('https://x/models/gemini-1.5-pro:generateContent?key=g-key');
-    expect(JSON.parse(options.body).contents[0].parts[0].text).toBe('hi');
+    const body = JSON.parse(options.body);
+    expect(body.contents[0].parts[0].text).toBe('hi');
+    expect(body.generationConfig.responseMimeType).toBe('application/json');
   });
 
   it('throws on unknown provider', () => {
@@ -104,6 +106,7 @@ describe('generateLesson', () => {
     );
     const lesson = await generateLesson({
       concept: 'Newton',
+      provider: 'openai',
       systemPrompt: sysPrompt,
       apiKey: 'sk',
       fetchImpl,
@@ -168,7 +171,7 @@ describe('generateLessonOrFallback', () => {
       okResponse({ choices: [{ message: { content: '{"live":1}' } }] })
     );
     const result = await generateLessonOrFallback(
-      { concept: 'x', systemPrompt: 's', apiKey: 'sk', fetchImpl },
+      { concept: 'x', provider: 'openai', systemPrompt: 's', apiKey: 'sk', fetchImpl },
       () => ({ fallback: true })
     );
     expect(result).toEqual({ live: 1 });

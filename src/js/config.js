@@ -15,7 +15,7 @@ export const CONFIG = {
     // never hard-code secrets here.
     models: {
       openai: 'gpt-4o',
-      gemini: 'gemini-1.5-pro',
+      gemini: 'gemini-3.5-flash',
     },
     endpoints: {
       openai: 'https://api.openai.com/v1/chat/completions',
